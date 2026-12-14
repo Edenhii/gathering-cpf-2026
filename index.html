@@ -374,6 +374,22 @@ body.pl #grain{opacity:.035}
 .cine .rnp{font-family:var(--serif);font-size:84px;line-height:1;color:transparent;-webkit-text-stroke:1.5px var(--gold);margin:14px 0 4px}
 .cine .ctp{font-family:var(--serif);font-size:26px;line-height:1.2}
 .cine .slp{font-size:14px;color:var(--muted);margin-top:12px}
+.crew{display:flex;flex-wrap:wrap;gap:6px}.crew span{padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.08);font-size:15px;animation:pop .6s cubic-bezier(.2,1.5,.4,1) both}
+.crewp{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.crewp span{padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.1);font-size:14px}
+.tvn{flex:none;min-width:26px;height:26px;border-radius:13px;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;font-size:14px}
+.kgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.kopt{position:relative;overflow:hidden;display:flex;align-items:center;gap:16px;padding:16px 20px;border-radius:20px;border:1px solid var(--line);background-color:rgba(8,12,26,.52)}
+.kopt .kfill{position:absolute;top:0;left:0;bottom:0;width:0;background:linear-gradient(90deg,rgba(255,210,140,.35),rgba(255,210,140,.08));transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+.kopt>*{position:relative}.kopt .kt{flex:1;font-size:21px;font-weight:700;line-height:1.3}.kopt .km{font-size:14px;color:var(--muted);font-weight:500;margin-top:3px}
+.kopt .kc{font-family:var(--serif);font-size:38px;color:var(--gold2);min-width:50px;text-align:right}
+.kopt.top{border-color:var(--gold);box-shadow:0 0 30px rgba(255,210,140,.25)}
+.crmus{margin-top:18px;padding:14px 18px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+.trks{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 16px;margin:6px 0}
+.trk{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.35}.trk span{display:flex;flex-direction:column}.trk small{color:var(--muted)}
+#settings .trks{grid-template-columns:1fr}
+#ctrl .volr{width:110px;accent-color:var(--gold)}
+#vtoast{position:fixed;left:50%;top:60px;transform:translateX(-50%);z-index:40;padding:10px 20px;border-radius:999px;background:rgba(6,16,31,.85);border:1px solid var(--line);font-size:15px;opacity:0;transition:opacity .3s;pointer-events:none}
+#vtoast.show{opacity:1}
 </style>
 </head>
 <body>
@@ -383,12 +399,12 @@ body.pl #grain{opacity:.035}
 <div id="host" class="hidden">
   <div id="hud"><span id="hudT"></span><span class="seg"><i></i><i></i><i></i><i></i></span></div>
   <div id="wrap"><div id="stage"></div></div>
-  <div id="conn"><i></i><span>Menyambung…</span></div>
+  <div id="conn"><i></i><span>Menyambung…</span></div><div id="vtoast"></div>
   <div id="ctrl">
     <button id="cPrev" title="Sebelumnya (←)">◀</button>
     <span class="cnt" id="cCnt">1 / 1</span>
     <button id="cNext" title="Berikutnya (→ / Spasi)">▶</button>
-    <button id="cMus" title="Musik on/off (M)">🎵</button>
+    <button id="cMus" title="Musik on/off (M)">🎵</button><input type="range" class="volr" id="cVol" min="0" max="100" title="Volume musik (− / +)">
     <button id="cFull" title="Layar penuh (F)">⛶</button>
     <button id="cSet" title="Pengaturan">⚙</button>
   </div>
@@ -400,10 +416,10 @@ body.pl #grain{opacity:.035}
     <select id="sTeams"></select>
     <div class="small">Atur sebelum peserta bergabung.</div>
     <h4>Musik</h4>
-    <label>Volume <input type="range" id="sVol" min="0" max="100"></label>
-    <label>Ganti musik presentasi (MP3) <input type="file" id="sAmb" accept="audio/*"></label>
-    <label>Ganti musik game (MP3) <input type="file" id="sGame" accept="audio/*"></label>
-    <div class="small">Kosongkan untuk memakai musik bawaan. Pintasan: → / Spasi lanjut · ← kembali · F layar penuh · M musik.</div>
+    <label>Volume musik <input type="range" class="volr" id="sVol" min="0" max="100"></label>
+    <label class="btn ghost" style="display:inline-block">Pilih file musik (bisa sekaligus 6)<input type="file" class="musin" accept="audio/*" multiple hidden></label>
+    <div class="trks"></div>
+    <div class="small">Pintasan: → / Spasi lanjut · ← kembali · F layar penuh · M musik on/off · − / + volume.</div>
     <button class="btn" id="sClose">Tutup</button>
   </div>
   <div id="start"><div class="cr">
@@ -426,6 +442,9 @@ body.pl #grain{opacity:.035}
         <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn ghost" id="crCopy" style="padding:10px 16px;font-size:14px">Salin link</button><button class="btn ghost" id="crTest" style="padding:10px 16px;font-size:14px">Uji sebagai peserta</button></div>
       </div>
     </div>
+    <div class="crmus"><div class="crrow" style="border:none"><span><b style="color:#fff">Backsound</b><br><small>Pilih ke-6 file lagu sekaligus. Lagu disimpan di laptop ini saja dan otomatis berganti sesuai bagian presentasi.</small></span>
+      <span style="display:flex;gap:8px;align-items:center;flex:none"><label class="btn ghost" style="padding:10px 16px;font-size:14px">Pilih file musik<input type="file" class="musin" accept="audio/*" multiple hidden></label><button class="btn ghost" id="crPlay" style="padding:10px 16px;font-size:14px">Tes suara</button></span></div>
+      <div class="trks"></div><div class="crrow" style="border:none;padding-top:4px"><span>Volume musik</span><input type="range" class="volr" min="0" max="100" style="width:260px"></div><div class="crsmall" id="crMusNote"></div></div>
     <ol class="crsteps">
       <li>Pastikan laptop tersambung ke internet dan proyektor, lalu atur volume speaker.</li>
       <li>Scan QR di atas dengan HP sendiri <i>atau</i> klik <b>Uji sebagai peserta</b>. Kalau baris "Uji HP peserta" berubah hijau, koneksi aman.</li>
@@ -2776,30 +2795,41 @@ const QUIZ=[
  {t:'“Saya membantu bagian lain walaupun bukan tugas saya, asal tugas saya sendiri tidak terbengkalai.”',c:'L',x:'Membantu tanpa melepas tanggung jawab sendiri. Itu melihat lebar.'},
  {t:'“Kalau semua orang fokus di bagiannya masing-masing, perusahaan otomatis berjalan baik.”',c:'S',x:'Bagian yang bagus belum tentu menghasilkan keseluruhan yang bagus. Ingat gajahnya.'}
 ];
-const KDUR=60;
+const KDUR=45;
 const ROUNDS=[
- {t:'Pesanan Kecil, Harga Grosir',s:'Pelanggan UMKM baru memesan 500 pcs, tapi minta harga setara pesanan 5.000 pcs. Kalau ditolak, ia pindah ke pesaing.',o:[
-  {t:'Terima harganya, tutup selisih dengan bahan grade lebih rendah',d:{H:20,K:-10},l:{o:2,d:{P:-10},m:'Pelanggan merasa kemasannya beda dari sampel dan mulai ragu.'}},
+ {t:'Minta Harga Partai Besar',s:'Pelanggan UMKM yang sedang berkembang memesan 5.000 pcs, tapi minta harga setara pesanan 15.000 pcs. Kalau ditolak, ia pindah ke pesaing.',o:[
+  {t:'Terima harganya, tutup selisih dengan bahan grade lebih rendah',d:{H:20,K:-10},l:{o:2,d:{P:-5},m:'Pelanggan merasa kemasannya beda dari sampel dan mulai ragu.'}},
   {t:'Tawarkan ukuran & desain standar supaya biaya turun, walau pilihan desainnya terbatas',d:{H:5,P:-10},l:{o:2,d:{P:10},m:'Pelanggan puas, lalu datang lagi membawa teman usahanya.'}},
   {t:'Pertahankan harga normal dan jelaskan kualitas yang ia dapat',d:{K:5,P:5,H:-10}}]},
- {t:'Supplier Baru Lebih Murah',s:'Supplier baru menawarkan bahan 20% lebih murah. Belum pernah dicoba di mesin kita, tapi hematnya besar.',o:[
+ {t:'Supplier Film Baru',s:'Supplier baru menawarkan film kemasan 20% lebih murah. Belum pernah dicoba di mesin kita, tapi hematnya besar.',o:[
   {t:'Tetap di supplier lama yang sudah terbukti',d:{P:10,H:-5}},
-  {t:'Ganti penuh sekarang, hematnya langsung terasa',d:{H:20,P:-10},l:{o:1,d:{K:-15},m:'Bahan baru belum stabil di mesin. Banyak hasil cetak yang harus diulang.'}},
-  {t:'Uji coba sebagian dulu, order ke supplier lama dikurangi',d:{P:-5},l:{o:2,d:{H:15},m:'Uji coba lolos. Bahan hemat aman dipakai penuh.'}}]},
+  {t:'Ganti penuh sekarang, hematnya langsung terasa',d:{H:20,P:-10},l:{o:1,d:{K:-15},m:'Film baru belum stabil di mesin laminasi. Banyak yang harus diulang.'}},
+  {t:'Uji coba sebagian dulu, order ke supplier lama dikurangi',d:{P:-5},l:{o:2,d:{H:15},m:'Uji coba lolos. Film yang lebih hemat aman dipakai penuh.'}}]},
  {t:'Dana Lebih Akhir Kuartal',s:'Ada sisa anggaran. Cukupnya hanya untuk satu hal.',o:[
   {t:'Pelatihan operator',d:{H:-10},l:{o:1,d:{K:20},m:'Hasil pelatihan mulai terasa: kualitas naik.'}},
   {t:'Riset desain kemasan yang lebih hemat bahan',d:{H:-10},l:{o:2,d:{H:15,K:5},m:'Desain baru hemat bahan dan tetap kokoh.'}},
-  {t:'Bonus untuk tim yang sudah lembur sepanjang tahun',d:{P:10,H:-5}}]},
- {t:'Pesanan Mendesak',s:'Pelanggan besar minta kiriman dimajukan 3 hari. Di minggu yang sama, jadwal perawatan rutin mesin sudah tiba.',o:[
+  {t:'Perbaiki mesin yang selama ini sering bermasalah',d:{H:-5,K:10}}]},
+ {t:'Warna Cetak Bergeser',s:'Satu batch 20.000 pcs sudah jadi. QC menemukan warnanya sedikit bergeser dari standar. Pelanggan belum tahu, dan kiriman dijadwalkan besok.',o:[
+  {t:'Kirim saja, selisihnya tipis dan belum tentu disadari',d:{H:10},l:{o:1,d:{P:-20,K:-5},m:'Pelanggan menyadari perbedaan warna saat produknya dipajang di toko.'}},
+  {t:'Cetak ulang semuanya, kiriman mundur',d:{K:15,H:-15}},
+  {t:'Hubungi pelanggan, jelaskan apa adanya, tawarkan potongan harga',d:{P:10,H:-10}}]},
+ {t:'Pesanan Mendesak',s:'Pelanggan besar minta kiriman dimajukan 3 hari. Di minggu yang sama, jadwal perawatan rutin mesin cetak sudah tiba.',o:[
   {t:'Kejar pesanan, perawatan ditunda',d:{P:15},l:{o:1,d:{K:-15},m:'Mesin bermasalah di tengah produksi berikutnya.'}},
   {t:'Perawatan dulu, pelanggan diminta menunggu',d:{K:10,P:-10}},
   {t:'Lembur: perawatan malam hari, produksi siang hari',d:{K:5,P:5,H:-15}}]},
- {t:'Supplier Lama Kesulitan',s:'Supplier yang sudah 5 tahun setia sedang kesulitan kas dan minta pembayaran dipercepat. Kas kita sendiri juga sedang ketat.',o:[
+ {t:'Revisi Desain Keempat',s:'Pelanggan UMKM minta revisi desain untuk keempat kalinya, padahal cylinder cetak sudah dibuat. Biaya cylinder baru tidak kecil.',o:[
+  {t:'Buatkan cylinder baru tanpa biaya demi menjaga hubungan',d:{P:15,H:-15}},
+  {t:'Tagih biaya cylinder baru sesuai ketentuan',d:{H:10,P:-10}},
+  {t:'Tawarkan revisi kecil yang masih bisa memakai cylinder lama',d:{P:5,K:-5}}]},
+ {t:'Supplier Tinta Kesulitan',s:'Supplier tinta yang sudah 5 tahun setia sedang kesulitan kas dan minta pembayaran dipercepat. Kas kita sendiri juga sedang ketat.',o:[
   {t:'Percepat pembayaran penuh',d:{P:15,H:-10}},
   {t:'Tolak dengan sopan, bayar sesuai jadwal',d:{H:10,P:-15}},
-  {t:'Bayar separuh sekarang, sisanya sesuai jadwal',d:{P:5,H:-5}}]}
+  {t:'Bayar separuh sekarang, sisanya sesuai jadwal',d:{P:5,H:-5}}]},
+ {t:'Pesanan Besar Akhir Tahun',s:'Menjelang tutup tahun, datang tawaran pesanan besar. Marginnya tipis dan tenggatnya ketat.',o:[
+  {t:'Ambil semuanya, kerahkan lembur penuh',d:{P:10,H:10,K:-15}},
+  {t:'Ambil sebagian sesuai kapasitas yang aman',d:{P:5,H:5}},
+  {t:'Tolak, fokus melayani pelanggan lama',d:{K:5,P:-5}}]}
 ];
-const STORM_AFTER=2; // badai muncul setelah ronde ke-3 (index 2)
 const MISI=['Produk & layanan berkualitas terbaik untuk membangun kepercayaan pelanggan','Riset & inovasi: kemasan aman, menarik, dan hemat biaya','Hubungan kuat & terpercaya dengan supplier'];
 const MISI_S=['Kualitas & Kepercayaan Pelanggan','Riset & Inovasi','Kemitraan Supplier'];
 
@@ -2903,8 +2933,10 @@ AU.init=function(){
   this.rev.buffer=b;const rg=c.createGain();rg.gain.value=.5;this.rev.connect(rg);rg.connect(this.comp);
   this.sfxG=c.createGain();this.sfxG.gain.value=.75;this.sfxG.connect(this.comp);const sr=c.createGain();sr.gain.value=.3;this.sfxG.connect(sr);sr.connect(this.rev);
   const nb=c.createBuffer(1,c.sampleRate,c.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;this.noise=nb;
+  this.musG=c.createGain();this.musG.gain.value=1;this.musG.connect(this.master);
   setInterval(()=>this.tick(),90);
   const m=this.want;this.want=null;if(m)this.setMode(m);
+  if(this.wantCue){const w=this.wantCue;this.wantCue=null;this.cue(w)}
 };
 AU.setVol=function(v){this.vol=v;if(this.master&&!this.muted)this.master.gain.setTargetAtTime(v,this.ctx.currentTime,.1)};
 AU.toggle=function(){this.muted=!this.muted;if(this.master)this.master.gain.setTargetAtTime(this.muted?0:this.vol,this.ctx.currentTime,.15);return!this.muted};
@@ -2962,6 +2994,28 @@ AU.sfx=function(k){if(!this.ctx)return;const c=this.ctx,t=c.currentTime+.01,d=th
   else if(k==='thunder'){const f=this.nz(d,t,'lowpass',900,.7,2.8);f.frequency.exponentialRampToValueAtTime(120,t+2.5);this.nz(d,t+.05,'lowpass',200,.6,3.2)}
 };
 
+
+/* ---- BACKSOUND dari file lokal pemateri ---- */
+const TRACKS={pool:{re:/pool/i,n:'In the Pool',g:.72,use:'Pembuka & Babak I'},kami:{re:/kamihitoe|jigoku|hell/i,n:'Kamihitoe (piano)',g:1,use:'Babak II & III'},fairy:{re:/fairy/i,n:'Fairy Tail (violin)',g:.8,use:'Kuis & ronde kapal'},sea:{re:/sea/i,n:'In the Sea',g:.5,use:'Babak IV, undian, peristiwa'},tomo:{re:/tomoshibi|music.?box/i,n:'Tomoshibi (music box)',g:1.15,use:'Kilas balik, refleksi, Kompas'},heart:{re:/heart|honkai|encore/i,n:'If I Can Stop One Heart…',g:1.3,use:'Penutup'}};
+function trkFor(sl){switch(sl.id){case'quiz':return'fairy';case'chap4':case'kintro':case'acak':return'sea';
+  case'kapal':return(S.kapal.phase==='event'||S.kapal.phase==='intro')?'sea':'fairy';case'kilas':case'refl':return'tomo';
+  case'kompas':return S.kompas.phase==='done'?'heart':'tomo';case'tutup':case'refs':case'final':return'heart'}return{1:'pool',2:'kami',3:'kami',4:'tomo'}[sl.seq]||'pool'}
+const MDB={open(){return new Promise((res,rej)=>{if(!window.indexedDB)return rej('no idb');const r=indexedDB.open('cpf-music',1);r.onupgradeneeded=()=>r.result.createObjectStore('t');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})},
+ put(k,v){return this.open().then(db=>new Promise(res=>{const tx=db.transaction('t','readwrite');tx.objectStore('t').put(v,k);tx.oncomplete=res;tx.onerror=res})).catch(()=>{})},
+ all(){return this.open().then(db=>new Promise(res=>{const out={},rq=db.transaction('t','readonly').objectStore('t').openCursor();rq.onsuccess=()=>{const c=rq.result;if(c){out[c.key]=c.value;c.continue()}else res(out)};rq.onerror=()=>res(out)})).catch(()=>({}))}};
+AU.urls={};AU.names={};AU.els={};AU.cur=null;
+function setTrack(k,blob,name){if(AU.urls[k])try{URL.revokeObjectURL(AU.urls[k])}catch(e){}const e=AU.els[k];if(e){try{e.el.pause()}catch(x){}delete AU.els[k];if(AU.cur===k)AU.cur=null}AU.urls[k]=URL.createObjectURL(blob);AU.names[k]=name}
+AU.fadeOutCur=function(){const k=this.cur;this.cur=null;if(!k||!this.els[k]||!this.ctx)return;const e=this.els[k],now=this.ctx.currentTime;e.g.gain.cancelScheduledValues(now);e.g.gain.setValueAtTime(e.g.gain.value,now);e.g.gain.linearRampToValueAtTime(0,now+2.5);const tok=e.tok=Math.random();setTimeout(()=>{if(e.tok===tok&&this.cur!==k)e.el.pause()},2700)};
+AU.playTrack=function(k){if(this.cur===k)return;const c=this.ctx;this.setMode('none');this.fadeOutCur();let e=this.els[k];
+  if(!e){const el=new Audio(this.urls[k]);el.loop=true;const g=c.createGain();g.gain.value=0;c.createMediaElementSource(el).connect(g);g.connect(this.musG);e=this.els[k]={el,g}}
+  e.tok=0;const p=e.el.play();if(p&&p.catch)p.catch(()=>{});const now=c.currentTime;e.g.gain.cancelScheduledValues(now);e.g.gain.setValueAtTime(e.g.gain.value,now);e.g.gain.linearRampToValueAtTime(TRACKS[k].g*.6,now+3);this.cur=k};
+AU.cue=function(sl){if(!this.ctx){this.wantCue=sl;return}const k=trkFor(sl);if(this.urls[k]){this.playTrack(k);return}this.fadeOutCur();this.setMode(sl.mus||MUS[sl.sky||sl.seq])};
+function addMusicFiles(files){const done=[],skip=[];[...files].forEach(f=>{const k=Object.keys(TRACKS).find(k=>TRACKS[k].re.test(f.name)&&!done.includes(k));if(!k){skip.push(f.name);return}done.push(k);setTrack(k,f,f.name);MDB.put(k,{blob:f,name:f.name})});
+  renderTracks();if(AU.ctx)AU.cue(SL[S.slide]);const n=$('#crMusNote');if(n)n.textContent=skip.length?'Tidak dikenali: '+skip.join(', '):(done.length?done.length+' lagu tersimpan di laptop ini.':'')}
+function renderTracks(){const h=Object.keys(TRACKS).map(k=>`<div class="trk"><b class="${AU.urls[k]?'okc':'muted'}">${AU.urls[k]?'✓':'○'}</b><span><b>${TRACKS[k].n}</b><small>${TRACKS[k].use}</small></span></div>`).join('');$$('.trks').forEach(e=>e.innerHTML=h)}
+let vtT;function showVol(){const t=$('#vtoast');if(!t)return;t.textContent='Volume musik '+Math.round(AU.vol*100)+'%'+(AU.muted?' (mute)':'');t.classList.add('show');clearTimeout(vtT);vtT=setTimeout(()=>t.classList.remove('show'),1200);$$('.volr').forEach(r=>r.value=Math.round(AU.vol*100))}
+function setVolume(v){AU.setVol(clamp(v,0,1));try{localStorage.setItem('cpf-vol',AU.vol)}catch(e){}showVol()}
+
 /* ================= HOST ================= */
 let S, TR;
 const HKEY='cpf-gathering-host-v1';
@@ -2969,7 +3023,7 @@ function freshState(){return{room:rid(4),teams:5,slide:0,step:0,seq:0,players:{}
   poll:{open:true,votes:{}},
   quiz:{phase:'intro',i:-1,start:0,ans:{},scores:{},scored:{}},
   kapal:{phase:'intro',r:-1,start:0,locked:false,votes:{},tm:null},
-  kompas:{phase:'word',words:{},misi:{},komit:{}},pm:{open:true,items:{}}}}
+  kompas:{phase:'word',words:{},misi:{},komit:{}},pm:{open:true,items:{}},kilas:{open:true,votes:{}},shuffled:0}}
 function load(){try{const s=JSON.parse(localStorage.getItem(HKEY));if(s&&s.room)return s}catch(e){}return freshState()}
 let saveT=null;function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(HKEY,JSON.stringify(S))}catch(e){}},250)}
 const cur=()=>SL[S.slide].id;
@@ -3001,7 +3055,6 @@ const REFS=[
  'Di Stefano, G., Gino, F., Pisano, G. P., &amp; Staats, B. (2014). Learning by thinking: How reflection aids performance. <i>HBS Working Paper 14-093</i>.',
  'Drucker, P. F. (1967). <i>The Effective Executive</i>. Harper &amp; Row.',
  'Goldratt, E. M. (1984). <i>The Goal</i>. North River Press.',
- 'Gollwitzer, P. M., &amp; Sheeran, P. (2006). Implementation intentions and goal achievement: A meta-analysis. <i>Advances in Experimental Social Psychology, 38</i>, 69–119.',
  'Kristof-Brown, A. L., Zimmerman, R. D., &amp; Johnson, E. C. (2005). Consequences of individuals’ fit at work. <i>Personnel Psychology, 58</i>(2), 281–342.',
  'Klein, G. (2007). Performing a project premortem. <i>Harvard Business Review, 85</i>(9), 18–19.',
  'Liedtka, J. M. (1998). Strategic thinking: Can it be taught? <i>Long Range Planning, 31</i>(1), 120–129.',
@@ -3029,16 +3082,15 @@ const SL=[
 
 {id:'join',seq:1,title:'Ayo bergabung',html:()=>`<div class="slide"><div class="row" style="align-items:center;gap:90px">
   <div style="flex:1"><div class="kicker a">Siapkan HP-mu ${im('mobile_phone',28)}</div><div class="h2">${sp('Ayo bergabung!',200)}</div>
-   <ul class="steps-join a" style="--d:.3"><li><b>1</b>Scan QR di samping</li><li><b>2</b>Tulis nama panggilanmu</li><li><b>3</b>Kapal (tim) dibagikan otomatis, rata untuk semua</li></ul>
+   <ul class="steps-join a" style="--d:.3"><li><b>1</b>Scan QR di samping</li><li><b>2</b>Tulis nama panggilanmu</li><li><b>3</b>Kapal (tim) diundi otomatis sebelum game Kapal</li></ul>
    <div class="lead a" style="--d:.45;font-size:22px;margin-top:20px">Kode ruang</div><div class="room a" style="--d:.5">${S.room}</div>
    <div class="lead a" style="--d:.6;font-size:24px;margin:18px 0 12px"><b id="jCount" class="gold">0</b> peserta sudah bergabung</div>
-   <div class="vprog" id="jTeams" style="margin:0 0 12px"></div><div class="chips" id="jChips"></div>${location.protocol==='file:'?'<div class="warn">⚠ Halaman dibuka dari file lokal — HP tidak bisa bergabung. Buka dari alamat web (GitHub Pages).</div>':''}</div>
+   <div class="chips" id="jChips"></div>${location.protocol==='file:'?'<div class="warn">⚠ Halaman dibuka dari file lokal — HP tidak bisa bergabung. Buka dari alamat web (GitHub Pages).</div>':''}</div>
   <div class="a" style="--d:.3"><div class="qrbox" id="qr"></div><div class="lead" style="font-size:16px;text-align:center;margin-top:16px;max-width:420px;word-break:break-all">${esc(joinURL())}</div></div></div></div>`,
  enter:el=>{const b=$('#qr',el);if(window.qrcode){const q=qrcode(0,'M');q.addData(joinURL());q.make();b.innerHTML=q.createSvgTag({cellSize:6,margin:2,scalable:true})}else b.innerHTML='<div style="color:#000;padding:40px;font-size:22px">QR tidak termuat.<br>'+esc(joinURL())+'</div>'},
  live:el=>{const ps=Object.values(S.players).filter(p=>p.n);$('#jCount',el).textContent=ps.length;const ch=$('#jChips',el);const done=+(ch.dataset.n||0);
-   ps.slice(done).slice(-40).forEach(p=>{const s=document.createElement('span');s.className='chip';s.innerHTML=`<i class="dot" style="display:inline-block;background:${p.t!=null&&p.t<S.teams?tColor(p.t):'#888'};width:10px;height:10px;margin-right:8px"></i>${esc(p.n)}`;ch.appendChild(s)});
-   ch.dataset.n=ps.length;while(ch.children.length>40)ch.removeChild(ch.firstChild);
-   const c=Array(S.teams).fill(0);ps.forEach(p=>{if(p.t!=null&&p.t<S.teams)c[p.t]++});$('#jTeams',el).innerHTML=c.map((n,i)=>`<span style="color:${tColor(i)}">${TEAMS[i][0]} ${n}</span>`).join('')}},
+   ps.slice(done).slice(-40).forEach(p=>{const s=document.createElement('span');s.className='chip';s.innerHTML=`<i class="dot" style="display:inline-block;background:var(--gold);width:10px;height:10px;margin-right:8px"></i>${esc(p.n)}`;ch.appendChild(s)});
+   ch.dataset.n=ps.length;while(ch.children.length>40)ch.removeChild(ch.firstChild);}},
 
 {id:'peta',seq:1,title:'Satu jam, empat babak',steps:4,html:()=>{const G=['linear-gradient(180deg,#191a46,#6a4588 55%,#f3a27c)','linear-gradient(180deg,#07304f,#13658f 55%,#5fb2cc)','linear-gradient(180deg,#1e1035,#772f5d 55%,#f27c46)','linear-gradient(180deg,#02040d,#081230 55%,#17285a)'],I=['sunrise','world_map','telescope','crescent_moon'],
   T=['Kita lihat lagi visi perusahaan, lalu satu pertanyaan besar.','Masalah jarang berdiri sendiri. Kita belajar melihat utuh.','Yang sibuk belum tentu sampai. Kita belajar melihat ke depan.','Satu pelayaran, satu badai, lalu janji kecil untuk besok.'];
@@ -3136,21 +3188,20 @@ const SL=[
 
 {id:'kintro',seq:4,title:'Kapal Menuju Visi',mus:'game',steps:3,html:()=>`<div class="slide"><div class="kicker a">Game Utama</div><div class="h2" style="font-size:76px">${im('sailboat',96,'float')} <span class="w" style="--i:0">Kapal</span> <span class="w" style="--i:1">Menuju</span> <span class="w" style="--i:2"><span class="gtext">Visi</span></span></div>
   <div class="row" data-s="1">${G3.map(g=>`<div class="card" style="flex:1;padding:22px 28px;display:flex;align-items:center;gap:18px">${im(g[1],64)}<div><div class="ct" style="margin:0">${g[2]}</div><div class="cd">mulai dari 50</div></div></div>`).join('')}</div>
-  <div class="card" data-s="2" style="margin-top:24px;border-color:var(--gold);padding:26px 34px"><div class="h3" style="font-size:38px">Kecepatan kapal = indikator yang <span class="gold">PALING RENDAH</span>.</div><div class="cd" style="margin-top:8px">Seperti rantai: kekuatannya ditentukan mata rantai yang paling lemah. Di bawah 30 → kapal <span class="coral">oleng</span> dan tidak bergerak.</div></div>
-  <div class="lead" data-s="3" style="margin-top:22px;font-size:24px">Tidak ada pilihan yang pasti benar. Setiap pilihan ada harganya. 5 ronde · diskusi 60 detik · suara terbanyak = keputusan tim · waspadai <span class="gold">efek tertunda</span> dan <span class="gold">badai</span> ${im('tornado',30)}</div>
+  <div class="card" data-s="2" style="margin-top:24px;border-color:var(--gold);padding:26px 34px"><div class="h3" style="font-size:36px">Kapal hanya melaju secepat sisi <span class="gold">terlemahnya</span>.</div><div class="cd" style="margin-top:8px">Kemasan premium yang terlalu mahal tidak laku. Kemasan murah yang mudah rusak tidak dipercaya. Kalau salah satu indikator di bawah 30, kapal <span class="coral">oleng</span> dan tidak bergerak.</div></div>
+  <div class="lead" data-s="3" style="margin-top:22px;font-size:24px">Satu kapal harus <b class="gold">kompak</b>: kalau pilihan awak berbeda, kapal mundur 4 langkah. 8 ronde · diskusi 45 detik · waspadai <span class="gold">efek tertunda</span> dan <span class="gold">3 peristiwa tak terduga</span> ${im('tornado',30)}</div>
   ${SRC('Rantai terlemah: Theory of Constraints, Goldratt (1984). Efek tertunda: orang cenderung meremehkan akibat yang datang terlambat (Sterman, 1989, <i>Management Science</i>).')}</div>`},
+
+{id:'acak',seq:4,title:'Pembagian kapal',game:1,html:()=>`<div class="slide" id="ga"></div>`,enter:el=>renderAcak(el),live:el=>{if(!S.shuffled)renderAcak(el)},next:()=>{if(!S.shuffled){doShuffle();AU.sfx('win');return true}return false}},
 
 {id:'kapal',seq:4,title:'Kapal Menuju Visi',mus:'game',game:1,html:()=>`<div class="slide" id="gk" style="padding:50px 80px;justify-content:flex-start"></div>`,enter:el=>renderKapal(el),live:el=>liveKapal(el),next:()=>nextKapal()},
 
-{id:'jeda',seq:4,title:'Jeda sejenak',mus:'soft',html:()=>`<div class="slide" style="align-items:center;text-align:center"><div class="kicker a">Jeda sejenak</div>
-  <div class="bw a" style="--d:.4"><div class="breath"></div><div class="breath b2"></div><div class="btxt" id="btxt">Tarik napas…</div></div>
-  <div class="lead a" style="--d:.8;font-size:30px;margin-top:34px;max-width:1100px">Pejamkan mata sebentar. Ingat lagi satu keputusan di pelayaran tadi. <span class="gold">Apa yang kamu rasakan waktu hasilnya muncul?</span></div></div>`,
- enter:el=>{const t0=Date.now();slideIv=setInterval(()=>{const b=$('#btxt',el);if(!b)return;const s=((Date.now()-t0)/1000)%10;b.textContent=s<4?'Tarik napas…':s<5?'Tahan…':'Hembuskan…'},250)}},
+{id:'kilas',seq:4,title:'Kilas balik pelayaran',game:1,html:()=>`<div class="slide" id="gkb"></div>`,enter:el=>renderKilas(el),live:el=>liveKilas(el),next:()=>{if(S.kilas.open){S.kilas.open=false;AU.sfx('chime');return true}return false}},
 
-{id:'refl',seq:4,title:'Refleksi pelayaran',steps:4,html:()=>`<div class="slide"><div class="kicker a">Refleksi</div><div class="h2">${sp('Tiga pertanyaan sebelum pulang',140)}</div>
-  <div class="rq">${[['Apa yang terjadi?','Keputusan mana yang terasa benar saat itu, tapi ternyata merugikan?'],['Lalu, apa artinya?','Kenapa yang menang bukan tim yang paling tinggi di satu indikator?'],['Lalu, apa yang akan saya lakukan?','Kalau situasi serupa terjadi di pekerjaan saya, apa yang akan saya lakukan berbeda?']].map((q,i)=>`<div class="qi" data-s="${i+1}"><div class="n">${i+1}</div><div><div class="rk2">${q[0]}</div><div class="tx" style="font-size:32px">${q[1]}</div></div></div>`).join('')}</div>
+{id:'refl',seq:4,title:'Refleksi pelayaran',steps:4,html:()=>`<div class="slide"><div class="kicker a">Refleksi</div><div class="h2">${sp('Tiga hal yang kita bawa pulang',140)}</div>
+  <div class="rq">${[['Yang terjadi','Keputusan yang terasa paling menguntungkan hari ini belum tentu paling baik untuk besok.'],['Artinya','Yang paling jauh berlayar adalah kapal yang paling seimbang dan paling kompak, bukan yang paling unggul di satu hal.'],['Yang akan saya lakukan','Sebelum memutuskan, saya melihat lebar ke bagian lain dan melihat jauh ke dampaknya nanti.']].map((q,i)=>`<div class="qi" data-s="${i+1}"><div class="n">${i+1}</div><div><div class="rk2">${q[0]}</div><div class="tx" style="font-size:32px">${q[1]}</div></div></div>`).join('')}</div>
   <div class="grid3" data-s="4" style="margin-top:6px">${G3.map((g,i)=>`<div class="card" style="padding:16px 22px;display:flex;gap:14px;align-items:center">${im(g[1],48)}<div><div class="ct" style="font-size:22px;margin:0">${g[2]}</div><div class="cd" style="font-size:17px">= Misi ${i+1}: ${MISI_S[i]}</div></div></div>`).join('')}</div>
-  ${SRC('Kerangka refleksi: Borton (1970); Rolfe dkk. (2001). Studi lapangan: refleksi ±15 menit sehari membuat peserta pelatihan ±23% lebih baik di tes akhir (Di Stefano dkk., 2014).')}</div>`},
+  ${SRC('Kerangka refleksi (apa · lalu apa · lalu bagaimana): Borton (1970); Rolfe dkk. (2001). Studi lapangan: refleksi ±15 menit sehari membuat peserta pelatihan ±23% lebih baik di tes akhir (Di Stefano dkk., 2014).')}</div>`},
 
 {id:'kompas',seq:4,title:'Kompas Visi',mus:'night',game:1,html:()=>`<div class="slide" id="gc"></div>`,enter:el=>renderKompas(el),live:el=>liveKompas(el),next:()=>nextKompas()},
 
@@ -3200,63 +3251,93 @@ function nextQuiz(){const z=S.quiz;
 function quizReveal(){const z=S.quiz;scoreQuiz(z.i);z.phase='r';AU.sfx('win')}
 
 /* ---- KAPAL ---- */
-function kInit(){const k=S.kapal;if(!k.tm||k.tm.length!==S.teams)k.tm=Array.from({length:S.teams},()=>({K:50,H:50,P:50,pos:0,prev:0,pend:[],last:null}))}
+const MOVE=4, SPLIT_PEN=4;
+const EVENTS={
+ 1:{ic:'magnifying_glass_tilted_left',t:'Audit Pelanggan Besar',s:'Sebuah merek besar datang mengaudit pabrik sebelum memberi pesanan rutin.',rule:'Kualitas ≥ 55 lolos audit: <b class="gold">Kepercayaan +10</b>. Kualitas di bawah 45: <b class="coral">Kepercayaan −10</b>.',
+   fx:t=>t.K>=55?{d:{P:10},m:'Lolos audit'}:t.K<45?{d:{P:-10},m:'Gagal audit'}:{d:{},m:'Lolos dengan catatan'}},
+ 3:{ic:'tornado',t:'Badai Harga Bahan Baku',s:'Harga bahan baku naik tajam secara mendadak.',rule:'Kepercayaan ≥ 60 dibantu mitra: <b class="gold">Harga hanya −5</b>. Lainnya: <b class="coral">Harga −15</b>.',
+   fx:t=>t.P>=60?{d:{H:-5},m:'Dibantu mitra'}:{d:{H:-15},m:'Tanpa bantuan mitra'}},
+ 5:{ic:'gear',t:'Mesin Utama Rusak Mendadak',s:'Di tengah produksi, mesin utama tiba-tiba berhenti.',rule:'Kualitas ≥ 60 (mesin terawat): <b class="gold">Kualitas hanya −5</b>. Lainnya: <b class="coral">Kualitas −15</b>.',
+   fx:t=>t.K>=60?{d:{K:-5},m:'Perawatan rutin menolong'}:{d:{K:-15},m:'Produksi terhenti lama'}}};
+function kInit(){const k=S.kapal;if(!k.tm||k.tm.length!==S.teams)k.tm=Array.from({length:S.teams},()=>({K:50,H:50,P:50,pos:0,prev:0,pend:[],last:null,kom:0,ev:null}));if(!k.evDone)k.evDone={}}
 function kAct(){const k=S.kapal;return k.act&&k.act.length?k.act.filter(i=>i<S.teams):k.tm.map((_,i)=>i)}
 function tgrid(n){return`grid-template-columns:repeat(${n<=3?n:n<=6?3:4},1fr)`}
 function kMembers(ti){return Object.keys(S.players).filter(pid=>teamOf(pid)===ti).length}
 function kVoteCount(ti){return Object.entries(S.kapal.votes).filter(([pid])=>teamOf(pid)===ti).length}
+function kTally(ti){const c=[0,0,0];for(const pid in S.kapal.votes)if(teamOf(pid)===ti)c[S.kapal.votes[pid]]++;const m=kMembers(ti),n=c[0]+c[1]+c[2];return{c,m,n,kompak:m>0&&n===m&&c.some(x=>x===m)}}
 function kResolve(){const k=S.kapal,R=ROUNDS[k.r];
-  kAct().forEach(ti=>{const t=k.tm[ti];const cnt=[0,0,0];for(const pid in k.votes)if(teamOf(pid)===ti)cnt[k.votes[pid]]++;
+  kAct().forEach(ti=>{const t=k.tm[ti];const T=kTally(ti),cnt=T.c;
     const mx=Math.max(...cnt);let ch=mx>0?cnt.indexOf(mx):-1;const msgs=[];let d={};
     if(ch<0){d={P:-5};msgs.push('Tim tidak mengambil keputusan.')}else{const o=R.o[ch];d={...o.d};if(o.l)t.pend.push({at:k.r+o.l.o,d:o.l.d,m:o.l.m})}
     for(const g in d)t[g]=clamp(t[g]+d[g],0,100);
     const late=[];t.pend=t.pend.filter(p=>{if(p.at===k.r){for(const g in p.d)t[g]=clamp(t[g]+p.d[g],0,100);late.push({m:p.m,d:p.d});return false}return true});
-    const mn=Math.min(t.K,t.H,t.P),ol=mn<30;t.prev=t.pos;const mv=ol?0:mn/3;t.pos=Math.min(100,t.pos+mv);
-    t.last={ch,cnt,d,late,msgs,mv:Math.round(mv*10)/10,ol}})}
-function kStorm(){kAct().forEach(i=>{const t=S.kapal.tm[i];const hit=t.P>=60?5:15;t.H=clamp(t.H-hit,0,100);t.storm=hit;t.prev=t.pos})}
+    const mn=Math.min(t.K,t.H,t.P),ol=mn<30;t.prev=t.pos;let mv=ol?0:mn/MOVE;const split=!T.kompak;
+    if(split){mv-=SPLIT_PEN;msgs.push(`Tim tidak kompak (${T.n}/${T.m} memilih, pilihan berbeda): kapal mundur ${SPLIT_PEN} langkah.`)}else t.kom=(t.kom||0)+1;
+    t.pos=clamp(t.pos+mv,0,100);
+    t.last={ch,cnt,d,late,msgs,mv:Math.round(mv*10)/10,ol,split}})}
+function kEvent(r){const E=EVENTS[r];kAct().forEach(i=>{const t=S.kapal.tm[i];const x=E.fx(t);for(const g in x.d)t[g]=clamp(t[g]+x.d[g],0,100);t.ev=x;t.prev=t.pos})}
 function kRank(){return kAct().map(i=>({i,t:S.kapal.tm[i]})).sort((a,b)=>b.t.pos-a.t.pos||Math.min(b.t.K,b.t.H,b.t.P)-Math.min(a.t.K,a.t.H,a.t.P))}
 function seaHTML(anim,H=330){const k=S.kapal,L=k.phase==='intro'?k.tm.map((_,i)=>i):kAct(),n=L.length,h=H/n,sh=Math.min(56,h-6),sw=sh*1.32;
   return`<div class="sea" style="height:${H}px"><div class="finish" style="left:1270px"></div>
    <div class="island">${im('desert_island',H>240?150:120,'float')}<div class="lbl">Pulau Visi</div></div>
    ${L.map((i,j)=>{const t=k.tm[i];const p=anim?t.prev:t.pos;const ol=t.last&&t.last.ol&&k.phase==='r';return`<div class="lane" style="top:${j*h}px;height:${h}px"></div><div class="ship ${ol?'ol':''}" data-i="${i}" style="top:${j*h+h/2-sh/2}px;left:${30+p*12.1}px;width:${sw}px;height:${sh}px;animation-delay:${-j*.4}s">${shipSVG(tColor(i))}<span class="tag" style="left:${sw+8}px;top:${sh/2-12}px;color:${tColor(i)}">${tName(i).replace('Tim ','')}</span></div>`}).join('')}</div>`}
+const crewHTML=(fs)=>`<div class="tgrid" style="${tgrid(S.teams)};margin-top:18px">${Array.from({length:S.teams},(_,i)=>{const ns=named().filter(k=>S.players[k].t===i).map(k=>S.players[k].n);return`<div class="tcard" style="border-top-color:${tColor(i)}"><div class="tn"><span style="color:${tColor(i)}">${tName(i)}</span><span class="muted">${ns.length} awak</span></div><div class="crew">${ns.map((n,j)=>`<span style="animation-delay:${fs?(.4+Math.random()*1.6).toFixed(2):0}s">${esc(n)}</span>`).join('')||'<span class="muted">belum ada</span>'}</div></div>`}).join('')}</div>`;
 function renderKapal(el){kInit();const k=S.kapal,g=$('#gk',el)||el,R=ROUNDS[k.r];
-  if(k.phase==='intro'){g.innerHTML=`<div class="topbar"><div><div class="kicker">Kapal Menuju Visi</div><div class="h3" style="margin-top:8px">Semua kapal siap berlayar</div></div></div>${seaHTML()}
-    <div class="vprog" style="margin-top:24px">${k.tm.map((t,i)=>`<span style="color:${tColor(i)}">${tName(i)} · <b id="km${i}">${kMembers(i)}</b> awak</span>`).join('')}</div>
-    <div class="lead" style="margin-top:22px;font-size:26px">Pastikan setiap orang sudah memilih timnya di HP. Tekan ▶ untuk memulai <b class="gold">Ronde 1</b>.</div>`;return}
-  if(k.phase==='q'){g.innerHTML=`<div class="topbar"><div><div class="kicker">Ronde ${k.r+1} dari ${ROUNDS.length}</div><div class="h3" style="margin-top:8px">${R.t}</div></div>${timerSVG()}</div>${seaHTML(false,250)}
+  if(k.phase==='intro'){g.innerHTML=`<div class="topbar"><div><div class="kicker">Kapal Menuju Visi</div><div class="h3" style="margin-top:8px">Semua kapal siap berlayar</div></div></div>${seaHTML(false,200)}
+    ${crewHTML(false)}<div class="lead" style="margin-top:16px;font-size:22px">Duduk bersama awak kapalmu. Tekan ▶ untuk memulai <b class="gold">Ronde 1</b>.</div>`;return}
+  if(k.phase==='q'){g.innerHTML=`<div class="topbar"><div><div class="kicker">Ronde ${k.r+1} dari ${ROUNDS.length}</div><div class="h3" style="margin-top:8px">${R.t}</div></div>${timerSVG()}</div>${seaHTML(false,230)}
     <div class="scen"><div><div class="st">${R.s}</div><div class="vprog" id="kv"></div><div class="answered" id="klock" style="text-align:left"></div></div><div>${R.o.map((o,i)=>`<div class="ko"><b>${'ABC'[i]}</b><span>${o.t}</span></div>`).join('')}</div></div>`;liveKapal(el);return}
-  if(k.phase==='r'){g.innerHTML=`<div class="topbar"><div><div class="kicker">Hasil Ronde ${k.r+1} · ${R.t}</div></div></div>${seaHTML(true,200)}
-    <div class="tgrid" style="${tgrid(kAct().length)}">${kAct().map((i,j)=>{const t=k.tm[i],L=t.last||{};return`<div class="tcard" style="border-top-color:${tColor(i)};animation-delay:${j*.12}s"><div class="tn"><span style="color:${tColor(i)}">${tName(i)}</span>${L.ol?'<span class="coral">Oleng!</span>':`<span style="color:var(--green)">+${L.mv}</span>`}</div>
-      <div class="tc">${L.ch>=0?`<b>${'ABC'[L.ch]}</b> · ${R.o[L.ch].t.length>60?R.o[L.ch].t.slice(0,58)+'…':R.o[L.ch].t}`:'<span class="coral">tidak memilih</span>'}</div><div>${dchips(L.d)}</div>${(L.late||[]).map(x=>`<span class="late">⏳ ${x.m} ${dchips(x.d)}</span>`).join('')}${(L.msgs||[]).map(m=>`<span class="late coral">${m}</span>`).join('')}<div style="margin-top:auto">${gaugeMini(t)}</div></div>`}).join('')}</div>`;
+  if(k.phase==='r'){g.innerHTML=`<div class="topbar"><div><div class="kicker">Hasil Ronde ${k.r+1} · ${R.t}</div></div></div>${seaHTML(true,190)}
+    <div class="tgrid" style="${tgrid(kAct().length)}">${kAct().map((i,j)=>{const t=k.tm[i],L=t.last||{};return`<div class="tcard" style="border-top-color:${tColor(i)};animation-delay:${j*.12}s"><div class="tn"><span style="color:${tColor(i)}">${tName(i)}</span>${L.ol?'<span class="coral">Oleng!</span>':`<span style="color:${L.mv>=0?'var(--green)':'var(--coral)'}">${L.mv>=0?'+':''}${L.mv}</span>`}</div>
+      <div class="tc">${L.ch>=0?`<b>${'ABC'[L.ch]}</b> · ${R.o[L.ch].t.length>60?R.o[L.ch].t.slice(0,58)+'…':R.o[L.ch].t}`:'<span class="coral">tidak memilih</span>'} ${L.split?'':'<span class="okc" style="font-weight:800">· kompak ✓</span>'}</div><div>${dchips(L.d)}</div>${(L.late||[]).map(x=>`<span class="late">⏳ ${x.m} ${dchips(x.d)}</span>`).join('')}${(L.msgs||[]).map(m=>`<span class="late coral">${m}</span>`).join('')}<div style="margin-top:auto">${gaugeMini(t)}</div></div>`}).join('')}</div>`;
     kAnimate(g);return}
-  if(k.phase==='storm'){g.innerHTML=`<div class="topbar"><div><div class="kicker">Peristiwa tak terduga</div></div></div>${seaHTML(false,220)}
-    <div class="tgrid" style="${tgrid(kAct().length)}">${kAct().map(i=>{const t=k.tm[i];return`<div class="tcard" style="border-top-color:${tColor(i)}"><div class="tn"><span style="color:${tColor(i)}">${tName(i)}</span><span class="dchip dn">${im('money_bag',16)} −${t.storm}</span></div><div class="cd" style="font-size:17px">Kepercayaan ${t.P} ${t.storm===5?'· <span class="gold">dibantu mitra</span>':''}</div>${gaugeMini(t)}</div>`}).join('')}</div>
-    <div class="storm" id="stormOv"><div class="rain"></div><div class="fl"></div><div style="position:relative"><div>${im('tornado',160,'float')}</div><div class="h1" style="font-size:90px">BADAI!</div><div class="h3" style="margin:16px 0">Harga bahan baku naik tajam.</div><div class="lead" style="font-size:28px">Tim dengan <b class="gold">Kepercayaan ≥ 60</b> dibantu mitranya, hanya terkena <b>−5 Harga</b>.<br>Tim lainnya terkena <b class="coral">−15 Harga</b>.</div><div class="lead" style="font-size:20px;margin-top:30px">(klik di mana saja untuk melihat dampaknya)</div></div></div>`;
+  if(k.phase==='event'){const E=EVENTS[k.r];g.innerHTML=`<div class="topbar"><div><div class="kicker">Peristiwa tak terduga</div><div class="h3" style="margin-top:8px">${E.t}</div></div></div>${seaHTML(false,210)}
+    <div class="tgrid" style="${tgrid(kAct().length)}">${kAct().map(i=>{const t=k.tm[i],x=t.ev||{d:{},m:''};return`<div class="tcard" style="border-top-color:${tColor(i)}"><div class="tn"><span style="color:${tColor(i)}">${tName(i)}</span><span>${dchips(x.d)}</span></div><div class="cd" style="font-size:17px">${x.m}</div>${gaugeMini(t)}</div>`}).join('')}</div>
+    <div class="storm" id="stormOv"><div class="rain"></div><div class="fl"></div><div style="position:relative;max-width:1200px"><div>${im(E.ic,150,'float')}</div><div class="kicker" style="margin-top:10px">Peristiwa tak terduga</div><div class="h1" style="font-size:84px;margin:10px 0">${E.t}</div><div class="h3" style="margin:6px 0 18px;font-size:36px">${E.s}</div><div class="lead" style="font-size:28px">${E.rule}</div><div class="lead" style="font-size:18px;margin-top:30px">(klik di mana saja untuk melihat dampaknya)</div></div></div>`;
     const ov=$('#stormOv',g);ov.onclick=()=>{ov.style.transition='opacity .8s';ov.style.opacity=0;setTimeout(()=>ov.remove(),800);BG.storm=false};BG.storm=true;return}
   if(k.phase==='end'){const rk=kRank();g.innerHTML=`<div class="topbar"><div><div class="kicker">Pelayaran selesai</div><div class="h3" style="margin-top:8px">Siapa yang paling dekat ke Pulau Visi?</div></div></div>${seaHTML(false,200)}
-    <div class="podium" style="margin-top:16px;max-width:none;gap:${rk.length>5?8:12}px">${rk.map((x,j)=>`<div class="prow ${j?'':'first'}" style="animation-delay:${(rk.length-j)*.3}s;padding:${rk.length>5?6:10}px 26px;font-size:26px"><span class="rk" style="font-size:32px">${j+1}</span><span class="nm" style="color:${tColor(x.i)}">${tName(x.i)}</span><span style="width:380px">${gaugeMini(x.t)}</span><span class="sc" style="width:110px;text-align:right">${Math.round(x.t.pos)}%</span></div>`).join('')}</div>`}}
+    <div class="podium" style="margin-top:16px;max-width:none;gap:${rk.length>5?8:12}px">${rk.map((x,j)=>`<div class="prow ${j?'':'first'}" style="animation-delay:${(rk.length-j)*.3}s;padding:${rk.length>5?6:10}px 26px;font-size:26px"><span class="rk" style="font-size:32px">${j+1}</span><span class="nm" style="color:${tColor(x.i)}">${tName(x.i)}</span><span class="muted" style="font-size:17px;width:150px">kompak ${x.t.kom||0}/${ROUNDS.length}</span><span style="width:360px">${gaugeMini(x.t)}</span><span class="sc" style="width:100px;text-align:right">${Math.round(x.t.pos)}%</span></div>`).join('')}</div>`}}
 function kAnimate(g){setTimeout(()=>{$$('.ship',g).forEach(s=>{const t=S.kapal.tm[+s.dataset.i];s.style.left=(30+t.pos*12.1)+'px'})},400)}
-function liveKapal(el){const k=S.kapal;if(k.phase==='intro'){k.tm.forEach((t,i)=>{const e=$('#km'+i,el);if(e)e.textContent=kMembers(i)});return}
-  if(k.phase!=='q')return;const v=$('#kv',el);if(v)v.innerHTML=kAct().map(i=>`<span style="color:${tColor(i)}">${tName(i).replace('Tim ','')} ${kVoteCount(i)}/${kMembers(i)}</span>`).join('');
-  const l=$('#klock',el);if(l)l.innerHTML=k.locked?'<b class="coral">Waktu habis — pilihan dikunci.</b> Tekan ▶ untuk melihat hasil.':'Diskusikan dengan tim, lalu pilih lewat HP. Pilihan masih bisa diganti.'}
+function liveKapal(el){const k=S.kapal;if(k.phase!=='q')return;const v=$('#kv',el);if(v)v.innerHTML=kAct().map(i=>{const T=kTally(i);return`<span style="color:${tColor(i)}">${tName(i).replace('Tim ','')} ${T.n}/${T.m}${T.kompak?' <b class="okc">✓ kompak</b>':''}</span>`}).join('');
+  const l=$('#klock',el);if(l)l.innerHTML=k.locked?'<b class="coral">Waktu habis, pilihan dikunci.</b> Tekan ▶ untuk melihat hasil.':'Satu kapal harus kompak: semua awak memilih jawaban yang sama. Kalau berbeda, kapal mundur 4 langkah.'}
+function kNextRound(){const k=S.kapal;BG.storm=false;k.r++;k.phase='q';k.votes={};k.locked=false;k.start=Date.now();AU.sfx('chime')}
 function nextKapal(){const k=S.kapal;kInit();
-  if(k.phase==='intro'){const a=k.tm.map((_,i)=>i).filter(i=>kMembers(i)>0);k.act=a.length?a:null;k.r=0;k.phase='q';k.votes={};k.locked=false;k.start=Date.now();AU.sfx('chime');return true}
+  if(k.phase==='intro'){const a=k.tm.map((_,i)=>i).filter(i=>kMembers(i)>0);k.act=a.length?a:null;k.r=-1;kNextRound();return true}
   if(k.phase==='q'){if(!k.locked){k.locked=true;AU.sfx('end');return true}kResolve();k.phase='r';AU.sfx('win');return true}
-  if(k.phase==='r'){if(k.r===STORM_AFTER&&!k.stormDone){k.stormDone=true;kStorm();k.phase='storm';AU.sfx('thunder');return true}
+  if(k.phase==='r'){if(EVENTS[k.r]&&!k.evDone[k.r]){k.evDone[k.r]=1;kEvent(k.r);k.phase='event';AU.sfx('thunder');return true}
     if(k.r>=ROUNDS.length-1){k.phase='end';AU.sfx('win');return true}
-    k.r++;k.phase='q';k.votes={};k.locked=false;k.start=Date.now();AU.sfx('chime');return true}
-  if(k.phase==='storm'){BG.storm=false;k.r++;k.phase='q';k.votes={};k.locked=false;k.start=Date.now();AU.sfx('chime');return true}
+    kNextRound();return true}
+  if(k.phase==='event'){if(k.r>=ROUNDS.length-1){k.phase='end';return true}kNextRound();return true}
   BG.storm=false;return false}
 
+/* ---- PEMBAGIAN KAPAL (acak) ---- */
+function doShuffle(){const ks=named();for(let i=ks.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ks[i],ks[j]]=[ks[j],ks[i]]}ks.forEach((k,i)=>S.players[k].t=i%S.teams);S.shuffled=1;S.kapal.tm=null;S.kapal.act=null;kInit()}
+function renderAcak(el){const g=$('#ga',el)||el,n=named().length;
+  if(!S.shuffled){g.innerHTML=`<div class="kicker a">Sebelum berlayar</div><div class="h2">${sp('Pembagian kapal',150)}</div><div class="lead a" style="--d:.5;font-size:28px">${n} peserta akan diacak ke <b class="gold">${S.teams} kapal</b>, masing-masing ±${Math.ceil(n/S.teams)||0} orang. Tekan ▶ untuk mengundi.</div>
+    <div class="chips a" style="--d:.8;max-height:420px;margin-top:30px">${named().map(k=>`<span class="chip">${esc(S.players[k].n)}</span>`).join('')}</div>`;return}
+  g.innerHTML=`<div class="kicker a">Hasil undian</div><div class="h2" style="margin-bottom:6px">${sp('Ini awak kapal kalian',150)}</div><div class="lead a" style="--d:.4;font-size:22px">Cek juga di HP masing-masing. Setelah ini, duduk bersama awak kapalmu.</div>${crewHTML(true)}`}
+
+/* ---- KILAS BALIK ---- */
+const KILAS=['😬 Tegang','🤝 Kompak','😔 Menyesal','💡 Banyak belajar'];
+function renderKilas(el){const g=$('#gkb',el)||el;g.innerHTML=`<div class="kicker a">Kilas balik pelayaran</div><div class="h2" style="font-size:54px;margin-bottom:22px">${sp('Satu kata untuk pelayaran kapalmu',120)}</div>
+  <div class="row" style="gap:40px;align-items:flex-start"><div class="bars" style="flex:1.2">${KILAS.map((o,i)=>`<div class="bar"><div class="fill" id="kf${i}"></div><div class="lab"><span>${o}</span><span id="kvv${i}">0</span></div></div>`).join('')}</div>
+  <div class="card" style="flex:1"><div class="ct" style="font-size:26px">Kekompakan tiap kapal</div><div id="kkom"></div></div></div><div class="answered" id="kn"></div>`;liveKilas(el)}
+function liveKilas(el){const v=Object.values(S.kilas.votes),n=v.length;KILAS.forEach((o,i)=>{const c=v.filter(x=>x===i).length;const f=$('#kf'+i,el);if(f){f.style.width=(n?c/n*100:0)+'%';$('#kvv'+i,el).textContent=c}});
+  const kk=$('#kkom',el);if(kk){kInit();kk.innerHTML=kAct().map(i=>{const t=S.kapal.tm[i],r=Math.max(1,(S.kapal.r>=0?S.kapal.r+1:ROUNDS.length));return`<div style="margin:12px 0"><div style="display:flex;justify-content:space-between;font-size:19px;font-weight:700"><span style="color:${tColor(i)}">${tName(i)}</span><span>${t.kom||0}/${r} ronde</span></div><div class="pbar" style="margin:6px 0 0"><i style="width:${(t.kom||0)/r*100}%;background:${tColor(i)}"></i></div></div>`}).join('')}
+  const kn=$('#kn',el);if(kn)kn.innerHTML=S.kilas.open?`${n} jawaban · tekan ▶ untuk lanjut`:`<span class="gold">Kapal yang paling sering kompak biasanya juga yang paling jauh berlayar.</span>`}
+
 /* ---- KOMPAS ---- */
+const KOMIT=[['bullseye','Sebelum mengerjakan tugas, saya tanya dulu tujuannya',1],['puzzle_piece','Saya memastikan hasil kerja saya mudah dipakai bagian berikutnya',0],['light_bulb','Saya mengusulkan satu ide penghematan atau perbaikan setiap bulan',1],['handshake','Saya menepati janji kepada rekan, pelanggan, dan mitra',2],['busts_in_silhouette','Saya membantu bagian lain saat mereka kesulitan',0],['seedling','Saya belajar satu keterampilan baru tahun depan',1]];
 const cleanWord=w=>String(w||'').replace(/\s+/g,' ').trim().slice(0,20);
-function renderKompas(el){const c=S.kompas,g=$('#gc',el)||el;
-  const hd=(n,t)=>`<div class="kicker a">${im('compass',34)} Kompas Visi · ${n}/3</div><div class="h2 a" style="--d:.1;font-size:56px;margin-bottom:10px">${t}</div>`;
+function renderKompas(el){const c=S.kompas,g=$('#gc',el)||el;g.style.justifyContent='';
+  const hd=(n,t)=>`<div class="kicker a">${im('compass',34)} Kompas Visi · ${n}/3</div><div class="h2 a" style="--d:.1;font-size:54px;margin-bottom:10px">${t}</div>`;
   if(c.phase==='word')g.innerHTML=hd(1,'Satu kata harapanmu untuk tahun depan')+`<div class="cloud" id="cl"></div><div class="answered" id="cn"></div>`;
   else if(c.phase==='misi')g.innerHTML=hd(2,'Misi mana yang paling bisa kamu dukung lewat pekerjaanmu?')+`<div class="bars" style="margin-top:20px">${MISI.map((m,i)=>`<div class="bar" style="height:110px"><div class="fill" id="mf${i}"></div><div class="lab" style="font-size:27px"><span style="max-width:1100px">${im(['trophy','light_bulb','handshake'][i],52)} ${m}</span><span id="mv${i}">0%</span></div></div>`).join('')}</div><div class="answered" id="cn"></div>${SRC('Keselarasan nilai pribadi dan nilai perusahaan berkaitan kuat dengan komitmen kerja (meta-analisis Kristof-Brown dkk., 2005).')}`;
-  else if(c.phase==='komit')g.innerHTML=hd(3,'Rencanaku: “Jika …, maka saya akan …”')+`<div class="wall" id="wl"></div><div class="answered" id="cn"></div>${SRC('Rencana berbentuk jika–maka terbukti membantu orang mencapai tujuannya (d = 0,65; 94 studi; Gollwitzer &amp; Sheeran, 2006).')}`;
-  else{const ws=wordFreq().slice(0,40);g.innerHTML=`<div style="position:absolute;top:0;right:0;bottom:0;left:0;opacity:.22" class="cloud">${ws.map(([w,n],i)=>`<span style="font-size:${30+n*14}px;color:${i%3?'var(--gold2)':'var(--teal)'}">${esc(w)}</span>`).join('')}</div>
-    <div style="position:relative;text-align:center"><div class="h2 a" style="font-size:60px;line-height:1.3">Setiap harapan di layar ini<br>butuh perusahaan yang <span class="gtext">bertumbuh</span>.</div><div class="lead a" style="--d:.6;font-size:32px">Dan perusahaan tumbuh kalau kita mau<br><b class="gold">melihat lebar</b> dan <b class="gold">melihat jauh</b>.</div></div>`;g.style.justifyContent='center'}
+  else if(c.phase==='komit')g.innerHTML=hd(3,'Komitmen pribadiku untuk visi CPF')+`<div class="lead a" style="--d:.3;font-size:22px;margin:-4px 0 14px">Pilih satu komitmen yang paling ingin kamu jalankan tahun depan.</div><div class="kgrid" id="kg">${KOMIT.map((m,i)=>`<div class="kopt" id="ko${i}"><div class="kfill"></div>${im(m[0],46)}<div class="kt">${m[1]}<div class="km">Misi ${m[2]+1} · ${MISI_S[m[2]]}</div></div><div class="kc" id="kc${i}">0</div></div>`).join('')}</div><div class="answered" id="cn"></div>`;
+  else{const N=named().length;g.innerHTML=`<div style="position:relative;text-align:center;max-width:1300px;margin:0 auto"><div class="a" style="--d:.2"><div class="float">${im('sailboat',120)}</div></div>
+    <div class="lead a" style="--d:.6;font-size:32px;margin:18px 0 10px">Di luar sana, ribuan usaha kecil sedang menunggu kemasan yang membuat produk mereka naik kelas.</div>
+    <div class="h2" style="font-size:58px;line-height:1.25;margin:10px 0 20px">${sp('Mereka tidak butuh kita sempurna. Mereka butuh kita melihat lebar dan melihat jauh, bersama-sama.',1500)}</div>
+    <div class="h1 a" style="--d:4.2;font-size:84px"><span class="gtext">${N?N+' orang, ':''}satu kapal.</span></div><div class="lead a" style="--d:5;font-size:34px;margin-top:10px;color:var(--gold2)">Mari berlayar ke tahun yang lebih baik.</div></div>`;g.style.justifyContent='center'}
   c._shown=0;liveKompas(el)}
 function wordFreq(){const m={};for(const w of Object.values(S.kompas.words)){const k=w.toLowerCase();m[k]=(m[k]||0)+1}return Object.entries(m).sort((a,b)=>b[1]-a[1]).map(([w,n])=>[w.charAt(0).toUpperCase()+w.slice(1),n])}
 let lastCloud='';
@@ -3266,8 +3347,8 @@ function liveKompas(el){const c=S.kompas;const cn=$('#cn',el);
     const sorted=wf.map((x,i)=>({x,i})).sort((a,b)=>((a.i*7)%11)-((b.i*7)%11));
     $('#cl',el).innerHTML=sorted.map(({x:[w,n],i})=>`<span style="font-size:${Math.round(30+60*(n/mx))}px;color:${cols[i%5]};animation-delay:${(i%8)*.05}s">${esc(w)}</span>`).join('')}
   else if(c.phase==='misi'){const v=Object.values(c.misi),n=v.length;MISI.forEach((m,i)=>{const k=v.filter(x=>x===i).length;$('#mf'+i,el).style.width=(n?k/n*100:0)+'%';$('#mv'+i,el).textContent=(n?Math.round(k/n*100):0)+'%'});if(cn)cn.textContent=n+' orang memilih'}
-  else if(c.phase==='komit'){const all=Object.values(c.komit);if(cn)cn.textContent=all.length+' komitmen';const wl=$('#wl',el);if(!wl)return;const show=all.slice(-9);const key=show.join('|');if(wl.dataset.k===key)return;wl.dataset.k=key;
-    wl.innerHTML=show.map((t,i)=>`<div class="card" style="animation-delay:${i*.06}s">${esc(t).replace(/^Jika/,'<b class="gold">Jika</b>').replace(', maka saya akan',', <b class="gold">maka saya akan</b>')}</div>`).join('')}}
+  else if(c.phase==='komit'){const v=Object.values(c.komit).filter(x=>Number.isInteger(x)),n=v.length;const cnt=KOMIT.map((_,i)=>v.filter(x=>x===i).length),mx=Math.max(...cnt);
+    KOMIT.forEach((_,i)=>{const o=$('#ko'+i,el);if(!o)return;$('#kc'+i,el).textContent=cnt[i];$('.kfill',o).style.width=(n?cnt[i]/n*100:0)+'%';o.classList.toggle('top',n>0&&cnt[i]===mx)});if(cn)cn.textContent=n+' komitmen terkumpul'}}
 function nextKompas(){const c=S.kompas,o=['word','misi','komit','done'],i=o.indexOf(c.phase);if(i<3){c.phase=o[i+1];AU.sfx(c.phase==='done'?'win':'chime');return true}return false}
 
 /* ---- public state for players ---- */
@@ -3280,12 +3361,14 @@ function pubState(){const sl=SL[S.slide],asg={};named().forEach(k=>asg[k]=S.play
      if(z.phase==='board')return{...b,ph:'quiz_b',top:top5(),sc:z.scores};return{...b,ph:'quiz_i'}}
    case'kintro':return{...b,ph:'kapal_i'};
    case'pmgo':return{...b,ph:S.pm.open?'pm':'pmx'};
-   case'kapal':{kInit();const k=S.kapal,R=ROUNDS[k.r]||null;const tm=k.tm.map(t=>({K:t.K,H:t.H,P:t.P,pos:Math.round(t.pos),last:t.last,storm:t.storm}));
-     if(k.phase==='q')return{...b,ph:'kapal_q',r:k.r,n:ROUNDS.length,rt:R.t,rs:R.s,ro:R.o.map(o=>o.t),locked:k.locked,left:Math.max(0,KDUR-(Date.now()-k.start)/1000),tm};
+   case'acak':{const crew=Array.from({length:S.teams},(_,i)=>named().filter(k=>S.players[k].t===i).map(k=>S.players[k].n));return{...b,ph:'acak',done:!!S.shuffled,crew}}
+   case'kilas':return{...b,ph:S.kilas.open?'kilas':'kilasx',opts:KILAS};
+   case'kapal':{kInit();const k=S.kapal,R=ROUNDS[k.r]||null;const tm=k.tm.map(t=>({K:t.K,H:t.H,P:t.P,pos:Math.round(t.pos),last:t.last,ev:t.ev,kom:t.kom}));
+     if(k.phase==='q'){const tv=k.tm.map((_,i)=>{const T=kTally(i);return[...T.c,T.m]});return{...b,ph:'kapal_q',r:k.r,n:ROUNDS.length,rt:R.t,rs:R.s,ro:R.o.map(o=>o.t),locked:k.locked,left:Math.max(0,KDUR-(Date.now()-k.start)/1000),tm,tv}}
      if(k.phase==='r')return{...b,ph:'kapal_r',r:k.r,n:ROUNDS.length,rt:R.t,ro:R.o.map(o=>o.t),tm};
-     if(k.phase==='storm')return{...b,ph:'storm',tm};
+     if(k.phase==='event'){const E=EVENTS[k.r];return{...b,ph:'event',ev:{t:E.t,s:E.s,ic:E.ic},tm}}
      if(k.phase==='end')return{...b,ph:'kapal_end',tm,rank:kRank().map(x=>x.i)};return{...b,ph:'kapal_i'}}
-   case'kompas':{const c=S.kompas;return{...b,ph:c.phase==='done'?'end':c.phase,misi:MISI}}
+   case'kompas':{const c=S.kompas;return{...b,ph:c.phase==='done'?'end':c.phase,misi:MISI,komit:KOMIT.map(x=>[x[0],x[1],x[2]])}}
    case'tutup':case'final':return{...b,ph:'end'};
   }return b}
 let lastPub=0,pubT=null;
@@ -3300,11 +3383,12 @@ function onAns(a){if(!a||!a.pid||typeof a.pid!=='string')return;const pid=a.pid.
    case'hello':publish(false);break;
    case'poll':if(id==='poll'&&S.poll.open&&[0,1,2].includes(a.v))S.poll.votes[pid]=a.v;break;
    case'quiz':{const z=S.quiz;if(id==='quiz'&&z.phase==='q'&&a.q===z.i&&(a.v==='S'||a.v==='L')){const A=z.ans[z.i]||(z.ans[z.i]={});if(!A[pid])A[pid]={v:a.v,t:(Date.now()-z.start)/1000}}break}
-   case'kapal':{const k=S.kapal;if(id==='kapal'&&k.phase==='q'&&!k.locked&&a.q===k.r&&[0,1,2].includes(a.v))k.votes[pid]=a.v;break}
+   case'kapal':{const k=S.kapal;if(id==='kapal'&&k.phase==='q'&&!k.locked&&a.q===k.r&&[0,1,2].includes(a.v)){k.votes[pid]=a.v;publish(false)}break}
+   case'kilas':if(id==='kilas'&&S.kilas.open&&[0,1,2,3].includes(a.v))S.kilas.votes[pid]=a.v;break;
    case'word':if(id==='kompas'&&S.kompas.phase==='word'){const w=cleanWord(a.v);if(w)S.kompas.words[pid]=w}break;
    case'misi':if(id==='kompas'&&S.kompas.phase==='misi'&&[0,1,2].includes(a.v))S.kompas.misi[pid]=a.v;break;
    case'pm':if(id==='pmgo'&&S.pm.open){const t=String(a.v||'').replace(/\s+/g,' ').trim().slice(0,120);if(t)S.pm.items[pid]=t}break;
-   case'komit':if(id==='kompas'&&S.kompas.phase==='komit'){const t=String(a.v||'').replace(/\s+/g,' ').trim().slice(0,160);if(t)S.kompas.komit[pid]=t}break;
+   case'komit':if(id==='kompas'&&S.kompas.phase==='komit'&&Number.isInteger(a.v)&&a.v>=0&&a.v<KOMIT.length)S.kompas.komit[pid]=a.v;break;
   }
   save();queueLive()}
 let liveQ=false;function queueLive(){if(liveQ)return;liveQ=true;setTimeout(()=>{liveQ=false;crLive();const sl=SL[S.slide];if(sl.live&&curEl)sl.live(curEl)},300)}
@@ -3318,11 +3402,11 @@ function render(dir){const st=$('#stage'),sl=SL[S.slide];
   const tmp=document.createElement('div');tmp.innerHTML=sl.html();const el=tmp.firstElementChild;el.classList.add('enter','t'+(sl.seq||1));clearInterval(slideIv);
   el.insertAdjacentHTML('beforeend',`<div class="pageno">${String(S.slide+1).padStart(2,'0')} / ${SL.length}</div>`);
   st.appendChild(el);curEl=el;if(sl.enter)sl.enter(el);applySteps();if(sl.live)sl.live(el);
-  $('#cCnt').textContent=(S.slide+1)+' / '+SL.length;BG.storm=sl.id==='kapal'&&S.kapal.phase==='storm';setSeqUI(sl);AU.setMode(sl.mus||MUS[sl.sky||sl.seq])}
+  $('#cCnt').textContent=(S.slide+1)+' / '+SL.length;BG.storm=sl.id==='kapal'&&S.kapal.phase==='event';setSeqUI(sl);AU.cue(sl)}
 function rerenderGame(){const sl=SL[S.slide];if(sl.enter&&curEl){sl.enter(curEl)}}
 function go(i){i=clamp(i,0,SL.length-1);if(i===S.slide)return;S.slide=i;S.step=0;AU.sfx('whoosh');render();save();publish(true)}
 function next(){const sl=SL[S.slide];
-  if(sl.next){if(sl.next()){rerenderGame();save();publish(true);if(sl.live)sl.live(curEl);return}if(sl.game||sl.id==='poll'){go(S.slide+1);return}}
+  if(sl.next){if(sl.next()){rerenderGame();save();publish(true);if(sl.live)sl.live(curEl);AU.cue(sl);return}if(sl.game||sl.id==='poll'){go(S.slide+1);return}}
   if(S.step<(sl.steps||0)){S.step++;applySteps();AU.sfx('step');save();return}
   go(S.slide+1)}
 function prev(){const sl=SL[S.slide];if(!sl.game&&S.step>0){S.step--;applySteps();save();return}go(S.slide-1)}
@@ -3351,11 +3435,12 @@ function crInit(){const u=joinURL(),file=location.protocol==='file:';$('#crRoom'
   $('#crTest').onclick=()=>window.open(u+'&as=uji','_blank');
   $('#crFresh').onclick=()=>{S.slide=0;S.step=0;save();render();$('#go').click()};
   $('#crNew').onclick=()=>{if(confirm('Buat ruang baru? Semua jawaban & skor latihan dihapus, kode ruang dan QR berganti.')){localStorage.removeItem(HKEY);location.reload()}};
+  $('#crPlay').onclick=()=>{AU.init();if(AU.ctx&&AU.ctx.state==='suspended')AU.ctx.resume();AU.cue(SL[S.slide]);showVol()};$$('.volr').forEach(r=>r.value=Math.round(AU.vol*100));
   crLive()}
 function crLive(){const n=$('#crN');if(!n)return;const N=named().length;n.textContent=N;const tn=$('#crTeamNote');if(tn)tn.textContent=N?`${N} peserta → ±${Math.ceil(N/S.teams)} orang per kapal`:`35 peserta → 7 orang per kapal (5 tim)`;if(S.uji)$('#crUji').innerHTML='<span class="okc">tersambung ✓</span>'}
 function fsToggle(){try{const d=document;if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else{const e=d.documentElement,f=e.requestFullscreen||e.webkitRequestFullscreen;if(f){const r=f.call(e);if(r&&r.catch)r.catch(()=>{})}}}catch(e){}}
-function host(){try{BG.lo=localStorage.getItem('cpf-perf')==='lo'}catch(e){}
-  $('#host').classList.remove('hidden');S=load();
+function host(){try{const v=parseFloat(localStorage.getItem('cpf-vol'));if(v>=0&&v<=1)AU.vol=v}catch(e){}try{BG.lo=localStorage.getItem('cpf-perf')==='lo'}catch(e){}
+  $('#host').classList.remove('hidden');S=load();S.kilas=S.kilas||{open:true,votes:{}};S.pm=S.pm||{open:true,items:{}};
   if(S.teams<2||S.teams>8)S.teams=5;
   initBG(false);fit();addEventListener('resize',fit);
   TR=Transport(S.room,{onAns,onStatus:ok=>{const cc=$('#crConn');if(cc)cc.innerHTML=ok?`<span class="okc">${LOCAL?'lokal':'terhubung'} ✓</span>`:'<span class="bad">menyambung…</span>';const c=$('#conn');c.classList.toggle('ok',ok);$('span',c).textContent=ok?(LOCAL?'Mode lokal':'Terhubung')+' · '+S.room:'Menyambung…';if(ok)publish(true)}});
@@ -3366,7 +3451,8 @@ function host(){try{BG.lo=localStorage.getItem('cpf-perf')==='lo'}catch(e){}
     const k=e.key;if(['ArrowRight','PageDown',' ','Enter','ArrowDown'].includes(k)){e.preventDefault();if($('#start')){$('#go').click();return}next()}
     else if(['ArrowLeft','PageUp','ArrowUp','Backspace'].includes(k)){e.preventDefault();prev()}
     else if(k==='f'||k==='F'){fsToggle()}
-    else if(k==='m'||k==='M'){AU.toggle()}});
+    else if(k==='m'||k==='M'){AU.toggle();showVol()}
+    else if(k==='-'||k==='_'){setVolume(AU.vol-.05)}else if(k==='='||k==='+'){setVolume(AU.vol+.05)}});
   let hideT;addEventListener('mousemove',()=>{$('#ctrl').classList.add('show');clearTimeout(hideT);hideT=setTimeout(()=>$('#ctrl').classList.remove('show'),2500)});
   $('#cPrev').onclick=prev;$('#cNext').onclick=next;$('#cMus').onclick=()=>{AU.init();$('#cMus').style.opacity=AU.toggle()?1:.4};
   $('#cFull').onclick=fsToggle;
@@ -3374,10 +3460,10 @@ function host(){try{BG.lo=localStorage.getItem('cpf-perf')==='lo'}catch(e){}
   $('#cSet').onclick=()=>{$('#settings').classList.toggle('hidden');ts.value=S.teams;$('#sRoom').textContent=S.room;$('#sLink').textContent=joinURL();$('#sVol').value=Math.round(AU.vol*100)};
   $('#sClose').onclick=()=>$('#settings').classList.add('hidden');
   ts.onchange=()=>{S.teams=+ts.value;rebalance();S.kapal.tm=null;S.kapal.act=null;kInit();save();publish(true);if(['join','kapal'].includes(cur()))rerenderGame()};
-  $('#sVol').oninput=e=>AU.setVol(e.target.value/100);
+  $$('.volr').forEach(r=>r.oninput=e=>setVolume(e.target.value/100));$$('.musin').forEach(i=>i.onchange=e=>{AU.init();addMusicFiles(e.target.files);e.target.value=''});
+  MDB.all().then(o=>{for(const k in o)if(TRACKS[k]&&o[k]&&o[k].blob)setTrack(k,o[k].blob,o[k].name);renderTracks();if(AU.ctx)AU.cue(SL[S.slide])});
   $('#sCopy').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(joinURL())};
   $('#sNew').onclick=()=>{if(confirm('Buat ruang baru? Semua jawaban & skor akan dihapus dan peserta perlu scan ulang.')){localStorage.removeItem(HKEY);location.reload()}};
-  const cm=(id,m)=>{$(id).onchange=e=>{const f=e.target.files[0];if(!f)return;AU.custom[m]=URL.createObjectURL(f);AU.init();const sl=SL[S.slide],now=sl.mus||MUS[sl.sky||sl.seq];if((m==='game')===(now==='game'))AU.setMode(now,true)}};cm('#sAmb','ambient');cm('#sGame','game');
   setInterval(hostTick,250);setInterval(()=>publish(false),15000);
 }
 
@@ -3419,7 +3505,7 @@ function bindJoin(){const go=$('#jgo'),inp=$('#jn');
 function myTeam(){const a=PL.st&&PL.st.asg,t=a?a[PL.me.pid]:null;return t==null?null:t}
 function pview(st){const T=myTeam(),tc=T!=null?TEAMS[T]:['…','#9db0cc'];
   switch(st.ph){
-  case'lobby':if(T==null&&PL.me.pid.startsWith('UJI-'))return`<div class="ticket" style="text-align:center"><div class="tk">Uji koneksi</div><div style="font-size:60px;margin:10px 0">✅</div><div class="tt">Koneksi berhasil</div><div class="ps" style="margin-top:8px">HP ini terhubung ke layar pemateri. Peserta uji tidak dimasukkan ke tim dan tidak dihitung. Tab/HP ini boleh ditutup.</div></div>`;if(T==null)return`<div class="ticket" style="text-align:center"><div class="tk">Boarding</div><div class="tt" style="margin:14px 0">Halo, ${esc(PL.me.name)}</div><div class="ps">Sedang membagikan kapal…</div></div>`;return`<div class="ticket" style="text-align:center"><div class="tk">Boarding berhasil</div><div style="margin:10px 0">${shipSVG(tc[1]).replace('<svg','<svg width="120" height="90"')}</div><div class="tt">Selamat datang,<br>${esc(PL.me.name)}</div><div class="cut"></div><div class="ps">Kapalmu</div><div style="font-size:26px;font-weight:800;color:${tc[1]}">${tc[0]}</div><div class="ps" style="margin-top:14px;font-size:13px">Film segera dimulai. Ketuk namamu di pojok kanan atas kalau ingin mengganti nama.</div></div>`;
+  case'lobby':if(T==null&&PL.me.pid.startsWith('UJI-'))return`<div class="ticket" style="text-align:center"><div class="tk">Uji koneksi</div><div style="font-size:60px;margin:10px 0">✅</div><div class="tt">Koneksi berhasil</div><div class="ps" style="margin-top:8px">HP ini terhubung ke layar pemateri. Peserta uji tidak dimasukkan ke tim dan tidak dihitung. Tab/HP ini boleh ditutup.</div></div>`;if(true)return`<div class="ticket" style="text-align:center"><div class="tk">Boarding berhasil</div><div style="margin:10px 0">${im('sailboat',90,'float')}</div><div class="tt">Selamat datang,<br>${esc(PL.me.name)}</div><div class="cut"></div><div class="ps">Kapal (tim) akan diundi otomatis sebelum game Kapal dimulai. Hasilnya muncul di HP ini.</div><div class="ps" style="margin-top:12px;font-size:13px">Ketuk namamu di pojok kanan atas kalau ingin mengganti nama.</div></div>`;return`<div class="ticket" style="text-align:center"><div class="tk">Boarding berhasil</div><div style="margin:10px 0">${shipSVG(tc[1]).replace('<svg','<svg width="120" height="90"')}</div><div class="tt">Selamat datang,<br>${esc(PL.me.name)}</div><div class="cut"></div><div class="ps">Kapalmu</div><div style="font-size:26px;font-weight:800;color:${tc[1]}">${tc[0]}</div><div class="ps" style="margin-top:14px;font-size:13px">Film segera dimulai. Ketuk namamu di pojok kanan atas kalau ingin mengganti nama.</div></div>`;
   case'watch':{const q=SEQN[st.bk]||SEQN[1];return`<div class="cine"><div class="onair"><i></i>SEDANG TAYANG DI LAYAR</div><div class="rnp">${q[0]}</div><div class="ps" style="font-size:12px;letter-spacing:.2em;text-transform:uppercase">Babak ${q[0]} · ${q[1]}</div><div class="ctp" style="margin-top:6px">${q[2]}</div><div class="slp">Adegan: ${esc(st.title)}</div></div><div class="ps" style="text-align:center;margin-top:16px">Simpan HP sebentar dan nikmati layar besar.<br>Game berikutnya muncul otomatis di sini.</div>`}
   case'poll':{const s=PL.sel.poll;return`<div class="pk">Pertanyaan pembuka</div><div class="pt">${esc(st.q)}</div>${st.opts.map((o,i)=>`<button class="pbtn ${s===i?'sel':''}" data-v="${i}">${esc(o)}</button>`).join('')}<div class="ps" id="pst">${s!=null?'✓ Terkirim — boleh diganti selama voting dibuka.':''}</div>`}
   case'pollx':return`<div class="res">🔒</div><div class="pt" style="text-align:center">Voting ditutup</div><div class="ps" style="text-align:center">${PL.sel.poll!=null?'Jawabanmu: <b>'+esc(st.opts[PL.sel.poll])+'</b>. ':''}Kita jawab bersama di akhir acara.</div>`;
@@ -3429,17 +3515,21 @@ function pview(st){const T=myTeam(),tc=T!=null?TEAMS[T]:['…','#9db0cc'];
   case'quiz_r':{const s=PL.sel['q'+st.qi],sc=(st.sc||{})[PL.me.pid]||0;let r;if(st.c==null)r=`<div class="res">💬</div><div class="pt" style="text-align:center">Pertanyaan abu-abu</div>`;else if(!s)r=`<div class="res">⏱️</div><div class="pt" style="text-align:center">Tidak sempat menjawab</div>`;else r=s===st.c?`<div class="res">✅</div><div class="pt ok" style="text-align:center">Tepat!</div>`:`<div class="res">❌</div><div class="pt no" style="text-align:center">Kurang tepat</div>`;
     return r+`<div class="pcard"><div class="ps">Jawaban: <b>${st.c==null?'Keduanya bisa':st.c==='S'?'🔍 SEMPIT':'🔭 LUAS'}</b></div><div style="margin-top:8px">${esc(st.x)}</div></div><div class="ps" style="text-align:center">Skormu: <b class="gold" style="font-size:22px">${sc}</b></div>`}
   case'quiz_b':{const arr=Object.entries(st.sc||{}).sort((a,b)=>b[1]-a[1]);const i=arr.findIndex(x=>x[0]===PL.me.pid);return`<div class="res">${im('trophy',96,'float')}</div><div class="pt" style="text-align:center">Hasil Kuis</div><div class="pcard" style="text-align:center"><div class="ps">Peringkatmu</div><div style="font-size:40px;font-weight:800" class="gold">${i>=0?'#'+(i+1):'–'}</div><div class="ps">dari ${arr.length} peserta · ${i>=0?arr[i][1]:0} poin</div></div><div class="plist">${(st.top||[]).map((p,j)=>`<div><span>${j+1}. ${esc(p.n)}</span><b>${p.sc}</b></div>`).join('')}</div>`}
-  case'kapal_i':return`<div class="res">${im('sailboat',100,'float')}</div><div class="pt" style="text-align:center">Kapal Menuju Visi</div><div class="pcard" style="text-align:center"><div class="ps">Kamu awak kapal</div><div style="font-size:26px;font-weight:800;color:${tc[1]}">${tc[0]}</div></div><div class="ps" style="text-align:center">Duduk bersama timmu. Setiap ronde kalian berdiskusi, lalu masing-masing memilih di HP. Suara terbanyak = keputusan tim.</div>`;
-  case'kapal_q':{const s=PL.sel['k'+st.r];const t=st.tm[T];return`<div class="pk" style="color:${tc[1]}">⛵ ${tc[0]} · Ronde ${st.r+1}/${st.n}</div>${st.locked?'':`<div class="ps" style="margin-top:6px"><span id="ptime"></span></div><div class="pbar" id="pbar"><i></i></div>`}
-    <div class="pt" style="font-size:22px;margin-top:4px">${esc(st.rs)}</div>${st.ro.map((o,i)=>`<button class="pbtn ${s===i?'sel':''}" data-v="${i}" ${st.locked?'disabled':''}><span class="lt">${'ABC'[i]}</span><span>${esc(o)}</span></button>`).join('')}
-    <div class="ps" style="text-align:center">${st.locked?'🔒 Waktu habis — lihat hasilnya di layar.':s!=null?'✓ Terkirim — masih bisa diganti.':'Diskusikan dengan tim, lalu pilih.'}</div>${t?`<div class="pcard">${pgauge(t)}</div>`:''}`}
-  case'kapal_r':{const t=st.tm[T];if(!t)return'';const L=t.last||{};return`<div class="pk" style="color:${tc[1]}">⛵ ${tc[0]} · Hasil Ronde ${st.r+1}</div><div class="pt" style="font-size:22px">${L.ch>=0?'Tim memilih <b class="gold">'+'ABC'[L.ch]+'</b>: '+esc(st.ro[L.ch]):'Tim tidak memilih'}</div>
-    <div class="pcard">${pd(L.d)}${(L.late||[]).map(x=>`<div class="ps" style="margin-top:10px;color:var(--gold2)">⏳ ${esc(x.m)}<br>${pd(x.d)}</div>`).join('')}</div><div class="pcard">${pgauge(t)}<div class="ps" style="margin-top:10px">${L.ol?'<b class="no">Kapal oleng!</b> Ada indikator di bawah 30 — kapal tidak bergerak.':'Kapal maju <b class="ok">+'+L.mv+'</b> · posisi '+t.pos+'%'}</div></div>`}
-  case'storm':{const t=st.tm[T];return`<div class="res">${im('tornado',100,'float')}</div><div class="pt" style="text-align:center">BADAI! Harga bahan baku naik</div><div class="pcard">${t?`<div>Timmu terkena <b class="no">${im('money_bag',18)} −${t.storm}</b> ${t.storm===5?'— terbantu karena Kepercayaan supplier tinggi 👏':'— Kepercayaan di bawah 60, tidak ada yang membantu.'}</div><div style="margin-top:12px">${pgauge(t)}</div>`:''}</div>`}
-  case'kapal_end':{const i=st.rank.indexOf(T),t=st.tm[T];return`<div class="res">${im(i===0?'trophy':'anchor',96,'float')}</div><div class="pt" style="text-align:center">Pelayaran selesai</div><div class="pcard" style="text-align:center"><div class="ps">Kapal ${tc[0]}</div><div style="font-size:40px;font-weight:800" class="gold">${i>=0?'#'+(i+1):'–'}</div><div class="ps">posisi ${t?t.pos:0}% menuju Pulau Visi</div></div>${t?`<div class="pcard">${pgauge(t)}</div>`:''}<div class="ps" style="text-align:center">Yang menang adalah yang paling seimbang.</div>`}
+  case'acak':return st.done&&T!=null?`<div class="ticket" style="text-align:center"><div class="tk">Hasil undian</div><div style="margin:10px 0">${shipSVG(tc[1]).replace('<svg','<svg width="120" height="90"')}</div><div class="ps">Kamu awak kapal</div><div style="font-size:30px;font-weight:800;color:${tc[1]}">${tc[0]}</div><div class="cut"></div><div class="ps" style="margin-bottom:8px">Awak kapalmu</div><div class="crewp">${(st.crew[T]||[]).map(n=>`<span>${esc(n)}</span>`).join('')}</div><div class="ps" style="margin-top:12px;font-size:13px">Cari teman sekapalmu dan duduk berdekatan.</div></div>`:`<div class="res">${im('sailboat',100,'float')}</div><div class="pt" style="text-align:center">Sebentar lagi kapalmu diundi…</div><div class="ps" style="text-align:center">Lihat layar besar.</div>`;
+  case'kapal_i':return`<div class="res">${im('sailboat',100,'float')}</div><div class="pt" style="text-align:center">Kapal Menuju Visi</div>${T!=null?`<div class="pcard" style="text-align:center"><div class="ps">Kamu awak kapal</div><div style="font-size:26px;font-weight:800;color:${tc[1]}">${tc[0]}</div></div>`:''}<div class="ps" style="text-align:center">Diskusikan bersama awak kapalmu. Semua awak harus memilih jawaban yang sama. Kalau berbeda, kapal mundur 4 langkah.</div>`;
+  case'kapal_q':{const s=PL.sel['k'+st.r];const t=st.tm[T];const tv=(st.tv||[])[T]||[0,0,0,0],n=tv[0]+tv[1]+tv[2],kom=tv[3]>0&&n===tv[3]&&[tv[0],tv[1],tv[2]].some(x=>x===tv[3]);return`<div class="pk" style="color:${tc[1]}">⛵ ${tc[0]} · Ronde ${st.r+1}/${st.n}</div>${st.locked?'':`<div class="ps" style="margin-top:6px"><span id="ptime"></span></div><div class="pbar" id="pbar"><i></i></div>`}
+    <div class="pt" style="font-size:21px;margin-top:4px">${esc(st.rs)}</div>${st.ro.map((o,i)=>`<button class="pbtn ${s===i?'sel':''}" data-v="${i}" ${st.locked?'disabled':''}><span class="lt">${'ABC'[i]}</span><span style="flex:1">${esc(o)}</span><b class="tvn">${tv[i]||''}</b></button>`).join('')}
+    <div class="pcard" style="text-align:center;${kom?'border-color:var(--green)':''}">${kom?'<b class="ok">✓ Kapalmu kompak!</b>':`<b class="gold">Kapalmu: ${n}/${tv[3]} sudah memilih</b><div class="ps" style="font-size:13px;margin-top:4px">Samakan pilihan. Kalau berbeda, kapal mundur 4 langkah.</div>`}</div>
+    <div class="ps" style="text-align:center">${st.locked?'🔒 Waktu habis, lihat hasilnya di layar.':s!=null?'✓ Terkirim, masih bisa diganti.':'Diskusikan dengan awak kapal, lalu pilih.'}</div>${t?`<div class="pcard">${pgauge(t)}</div>`:''}`}
+  case'kapal_r':{const t=st.tm[T];if(!t)return'';const L=t.last||{};return`<div class="pk" style="color:${tc[1]}">⛵ ${tc[0]} · Hasil Ronde ${st.r+1}</div><div class="pt" style="font-size:22px">${L.ch>=0?'Kapal memilih <b class="gold">'+'ABC'[L.ch]+'</b>: '+esc(st.ro[L.ch]):'Kapal tidak memilih'}</div>
+    <div class="pcard">${pd(L.d)}${(L.late||[]).map(x=>`<div class="ps" style="margin-top:10px;color:var(--gold2)">⏳ ${esc(x.m)}<br>${pd(x.d)}</div>`).join('')}${L.split?`<div class="ps no" style="margin-top:10px">Tidak kompak: kapal mundur 4 langkah.</div>`:`<div class="ps ok" style="margin-top:10px">✓ Kompak</div>`}</div><div class="pcard">${pgauge(t)}<div class="ps" style="margin-top:10px">${L.ol?'<b class="no">Kapal oleng!</b> Ada indikator di bawah 30, kapal tidak bergerak.':'Perubahan posisi <b>'+(L.mv>=0?'+':'')+L.mv+'</b> · posisi '+t.pos+'%'}</div></div>`}
+  case'event':{const t=st.tm[T],x=(t&&t.ev)||{d:{},m:''};return`<div class="res">${im(st.ev.ic,100,'float')}</div><div class="pk" style="text-align:center">Peristiwa tak terduga</div><div class="pt" style="text-align:center">${esc(st.ev.t)}</div><div class="ps" style="text-align:center;margin-bottom:10px">${esc(st.ev.s)}</div><div class="pcard"><div style="font-weight:800">${esc(x.m)}</div><div style="margin:8px 0">${pd(x.d)}</div>${t?pgauge(t):''}</div>`}
+  case'kapal_end':{const i=st.rank.indexOf(T),t=st.tm[T];return`<div class="res">${im(i===0?'trophy':'anchor',96,'float')}</div><div class="pt" style="text-align:center">Pelayaran selesai</div><div class="pcard" style="text-align:center"><div class="ps">Kapal ${tc[0]}</div><div style="font-size:40px;font-weight:800" class="gold">${i>=0?'#'+(i+1):'–'}</div><div class="ps">posisi ${t?t.pos:0}% · kompak ${t?t.kom||0:0}/8 ronde</div></div>${t?`<div class="pcard">${pgauge(t)}</div>`:''}<div class="ps" style="text-align:center">Yang paling jauh adalah yang paling seimbang dan kompak.</div>`}
+  case'kilas':{const s=PL.sel.kilas;return`<div class="pk">Kilas balik</div><div class="pt">Satu kata untuk pelayaran kapalmu</div>${st.opts.map((o,i)=>`<button class="pbtn ${s===i?'sel':''}" data-v="${i}">${esc(o)}</button>`).join('')}<div class="ps" id="pst" style="text-align:center">${s!=null?'✓ Terkirim':''}</div>`}
+  case'kilasx':return`<div class="res">${im('anchor',90,'float')}</div><div class="pt" style="text-align:center">Terima kasih</div><div class="ps" style="text-align:center">Lihat layar besar.</div>`;
   case'word':{const s=PL.sent.word;return`<div class="pk">Kompas Visi · 1/3</div><div class="pt">Satu kata harapanmu untuk tahun depan</div><input class="pin" id="pw" maxlength="20" placeholder="contoh: berkembang" value="${esc(s||'')}"><button class="pgo" id="pgo">${s?'Ganti kata':'Kirim'}</button><div class="ps" id="pst" style="margin-top:12px;text-align:center">${s?'✓ Terkirim — lihat di layar!':''}</div>`}
   case'misi':{const s=PL.sel.misi;return`<div class="pk">Kompas Visi · 2/3</div><div class="pt" style="font-size:24px">Misi mana yang paling bisa kamu dukung lewat pekerjaanmu?</div>${st.misi.map((m,i)=>`<button class="pbtn ${s===i?'sel':''}" data-v="${i}"><span class="lt" style="background:none">${im(['trophy','light_bulb','handshake'][i],32)}</span><span>${esc(m)}</span></button>`).join('')}<div class="ps" id="pst" style="text-align:center">${s!=null?'✓ Terkirim':''}</div>`}
-  case'komit':{const s=PL.sent.komit||'',m=s.match(/^Jika (.*), maka saya akan (.*)$/)||['','',''];return`<div class="pk">Kompas Visi · 3/3</div><div class="pt">Rencanaku: jika…, maka…</div><div class="ps" style="margin-bottom:6px"><b class="gold">Jika</b> (situasi yang akan kamu temui)</div><input class="pin" id="pw1" maxlength="60" placeholder="contoh: saya menerima tugas baru" value="${esc(m[1])}"><div class="ps" style="margin:14px 0 6px"><b class="gold">maka saya akan</b> (tindakan kecil yang jelas)</div><input class="pin" id="pw2" maxlength="80" placeholder="contoh: menanyakan dulu tujuannya" value="${esc(m[2])}"><button class="pgo" id="pgo">${s?'Perbarui':'Kirim'}</button><div class="ps" id="pst" style="margin-top:12px;text-align:center">${s?'✓ Terkirim — tampil di layar tanpa nama.':'Ditampilkan di layar tanpa nama.'}</div>`}
+  case'komit':{const s=PL.sel.komit;return`<div class="pk">Kompas Visi · 3/3</div><div class="pt" style="font-size:24px">Komitmen pribadiku untuk visi CPF</div><div class="ps" style="margin:-8px 0 12px">Pilih satu yang paling ingin kamu jalankan tahun depan.</div>${st.komit.map((m,i)=>`<button class="pbtn ${s===i?'sel':''}" data-v="${i}"><span class="lt" style="background:none">${im(m[0],30)}</span><span>${esc(m[1])}<br><small class="muted">Misi ${m[2]+1}</small></span></button>`).join('')}<div class="ps" id="pst" style="text-align:center">${s!=null?'✓ Komitmenmu tercatat':''}</div>`}
   case'pm':{const s=PL.sent.pm;return`<div class="pk">Pre-mortem bersama</div><div class="pt" style="font-size:24px">Desember 2027, visi kita gagal tercapai. Apa penyebab yang paling mungkin?</div><textarea class="pin" id="pw" maxlength="120" rows="3" placeholder="contoh: tiap bagian jalan sendiri-sendiri">${esc(s||'')}</textarea><button class="pgo" id="pgo">${s?'Perbarui':'Kirim'}</button><div class="ps" id="pst" style="margin-top:12px;text-align:center">${s?'✓ Terkirim, tampil di layar tanpa nama.':'Jawabanmu tampil di layar tanpa nama.'}</div>`}
   case'pmx':return`<div class="res">${im('writing_hand',90,'float')}</div><div class="pt" style="text-align:center">Terima kasih</div><div class="ps" style="text-align:center">Lihat layar: penyebab mana yang bisa kita cegah dari sekarang?</div>`;
   case'end':return`<div class="res">${im('compass',100,'float')}</div><div class="pt" style="text-align:center">Terima kasih!</div><div class="pcard"><div class="pk" style="margin-bottom:10px">Bawa pulang: 3 Pertanyaan Strategis</div><div style="line-height:1.9">1. Apakah ini mendekatkan kita ke tujuan?<br>2. Apa dampaknya ke bagian lain?<br>3. Apa dampaknya 6 bulan lagi?</div></div><div class="pt" style="text-align:center;font-size:22px"><span class="gtext">Lihat Lebar · Lihat Jauh</span></div>`;
@@ -3456,7 +3546,9 @@ function pbind(st){
   if(st.ph==='quiz_q')choose('q'+st.qi,'quiz',st.qi);
   if(st.ph==='kapal_q'&&!st.locked)choose('k'+st.r,'kapal',st.r);
   if(st.ph==='misi')choose('misi','misi');
-  if(st.ph==='word'||st.ph==='komit'||st.ph==='pm'){const k=st.ph;$('#pgo').onclick=async()=>{let v;if(k==='komit'){const a=$('#pw1').value.trim().replace(/[,.]+$/,''),b=$('#pw2').value.trim();if(!a||!b){flash('Lengkapi kedua bagian dulu.',true);return}v=`Jika ${a}, maka saya akan ${b}`}else v=$('#pw').value.trim();if(!v)return;flash('Mengirim…');const ok=await pSend(k,v);if(!ok){flash('Gagal terkirim, coba lagi.',true);return}PL.sent[k]=v;prender()}}
+  if(st.ph==='komit')choose('komit','komit');
+  if(st.ph==='kilas')choose('kilas','kilas');
+  if(st.ph==='word'||st.ph==='pm'){const k=st.ph;$('#pgo').onclick=async()=>{let v;if(k==='komit'){const a=$('#pw1').value.trim().replace(/[,.]+$/,''),b=$('#pw2').value.trim();if(!a||!b){flash('Lengkapi kedua bagian dulu.',true);return}v=`Jika ${a}, maka saya akan ${b}`}else v=$('#pw').value.trim();if(!v)return;flash('Mengirim…');const ok=await pSend(k,v);if(!ok){flash('Gagal terkirim, coba lagi.',true);return}PL.sent[k]=v;prender()}}
   ptick()}
 
 /* ================= BOOT ================= */
