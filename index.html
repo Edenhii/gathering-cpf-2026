@@ -442,8 +442,8 @@ body.pl #grain{opacity:.035}
         <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn ghost" id="crCopy" style="padding:10px 16px;font-size:14px">Salin link</button><button class="btn ghost" id="crTest" style="padding:10px 16px;font-size:14px">Uji sebagai peserta</button></div>
       </div>
     </div>
-    <div class="crmus"><div class="crrow" style="border:none"><span><b style="color:#fff">Backsound</b><br><small>Pilih ke-6 file lagu sekaligus. Lagu disimpan di laptop ini saja dan otomatis berganti sesuai bagian presentasi.</small></span>
-      <span style="display:flex;gap:8px;align-items:center;flex:none"><label class="btn ghost" style="padding:10px 16px;font-size:14px">Pilih file musik<input type="file" class="musin" accept="audio/*" multiple hidden></label><button class="btn ghost" id="crPlay" style="padding:10px 16px;font-size:14px">Tes suara</button></span></div>
+    <div class="crmus"><div class="crrow" style="border:none"><span><b style="color:#fff">Backsound</b><br><small>Lagu sudah tersedia online dan otomatis berganti sesuai bagian presentasi. Klik Tes suara untuk mengecek speaker.</small></span>
+      <span style="display:flex;gap:8px;align-items:center;flex:none"><label class="btn ghost" style="padding:10px 16px;font-size:14px" title="Opsional: ganti dengan file dari laptop">Ganti lagu<input type="file" class="musin" accept="audio/*" multiple hidden></label><button class="btn ghost" id="crPlay" style="padding:10px 16px;font-size:14px">Tes suara</button></span></div>
       <div class="trks"></div><div class="crrow" style="border:none;padding-top:4px"><span>Volume musik</span><input type="range" class="volr" min="0" max="100" style="width:260px"></div><div class="crsmall" id="crMusNote"></div></div>
     <ol class="crsteps">
       <li>Pastikan laptop tersambung ke internet dan proyektor, lalu atur volume speaker.</li>
@@ -3003,7 +3003,13 @@ function trkFor(sl){switch(sl.id){case'quiz':return'fairy';case'chap4':case'kint
 const MDB={open(){return new Promise((res,rej)=>{if(!window.indexedDB)return rej('no idb');const r=indexedDB.open('cpf-music',1);r.onupgradeneeded=()=>r.result.createObjectStore('t');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})},
  put(k,v){return this.open().then(db=>new Promise(res=>{const tx=db.transaction('t','readwrite');tx.objectStore('t').put(v,k);tx.oncomplete=res;tx.onerror=res})).catch(()=>{})},
  all(){return this.open().then(db=>new Promise(res=>{const out={},rq=db.transaction('t','readonly').objectStore('t').openCursor();rq.onsuccess=()=>{const c=rq.result;if(c){out[c.key]=c.value;c.continue()}else res(out)};rq.onerror=()=>res(out)})).catch(()=>({}))}};
+const MUSIC_BASE='musik/';
 AU.urls={};AU.names={};AU.els={};AU.cur=null;
+const PARTS={pool:5,kami:6,fairy:5,sea:2,tomo:2,heart:2};
+async function onlineTracks(){for(const k of ['pool','kami','fairy','sea','tomo','heart']){if(AU.urls[k])continue;
+  try{const bufs=[];for(let i=0;i<PARTS[k];i++){const r=await fetch(MUSIC_BASE+k+'.0'+i+'?v=1');if(!r.ok)throw 0;bufs.push(await r.arrayBuffer())}
+    if(AU.urls[k])continue;AU.urls[k]=URL.createObjectURL(new Blob(bufs,{type:'audio/mpeg'}));AU.names[k]='online';renderTracks();
+    if(AU.ctx&&trkFor(SL[S.slide])===k)AU.cue(SL[S.slide])}catch(e){}}}
 function setTrack(k,blob,name){if(AU.urls[k])try{URL.revokeObjectURL(AU.urls[k])}catch(e){}const e=AU.els[k];if(e){try{e.el.pause()}catch(x){}delete AU.els[k];if(AU.cur===k)AU.cur=null}AU.urls[k]=URL.createObjectURL(blob);AU.names[k]=name}
 AU.fadeOutCur=function(){const k=this.cur;this.cur=null;if(!k||!this.els[k]||!this.ctx)return;const e=this.els[k],now=this.ctx.currentTime;e.g.gain.cancelScheduledValues(now);e.g.gain.setValueAtTime(e.g.gain.value,now);e.g.gain.linearRampToValueAtTime(0,now+2.5);const tok=e.tok=Math.random();setTimeout(()=>{if(e.tok===tok&&this.cur!==k)e.el.pause()},2700)};
 AU.playTrack=function(k){if(this.cur===k)return;const c=this.ctx;this.setMode('none');this.fadeOutCur();let e=this.els[k];
@@ -3012,7 +3018,7 @@ AU.playTrack=function(k){if(this.cur===k)return;const c=this.ctx;this.setMode('n
 AU.cue=function(sl){if(!this.ctx){this.wantCue=sl;return}const k=trkFor(sl);if(this.urls[k]){this.playTrack(k);return}this.fadeOutCur();this.setMode(sl.mus||MUS[sl.sky||sl.seq])};
 function addMusicFiles(files){const done=[],skip=[];[...files].forEach(f=>{const k=Object.keys(TRACKS).find(k=>TRACKS[k].re.test(f.name)&&!done.includes(k));if(!k){skip.push(f.name);return}done.push(k);setTrack(k,f,f.name);MDB.put(k,{blob:f,name:f.name})});
   renderTracks();if(AU.ctx)AU.cue(SL[S.slide]);const n=$('#crMusNote');if(n)n.textContent=skip.length?'Tidak dikenali: '+skip.join(', '):(done.length?done.length+' lagu tersimpan di laptop ini.':'')}
-function renderTracks(){const h=Object.keys(TRACKS).map(k=>`<div class="trk"><b class="${AU.urls[k]?'okc':'muted'}">${AU.urls[k]?'✓':'○'}</b><span><b>${TRACKS[k].n}</b><small>${TRACKS[k].use}</small></span></div>`).join('');$$('.trks').forEach(e=>e.innerHTML=h)}
+function renderTracks(){const h=Object.keys(TRACKS).map(k=>`<div class="trk"><b class="${AU.urls[k]?'okc':'muted'}">${AU.urls[k]?'✓':'○'}</b><span><b>${TRACKS[k].n}</b><small>${TRACKS[k].use}${!AU.urls[k]?' · memuat…':AU.names[k]!=='online'?' · file laptop':''}</small></span></div>`).join('');$$('.trks').forEach(e=>e.innerHTML=h)}
 let vtT;function showVol(){const t=$('#vtoast');if(!t)return;t.textContent='Volume musik '+Math.round(AU.vol*100)+'%'+(AU.muted?' (mute)':'');t.classList.add('show');clearTimeout(vtT);vtT=setTimeout(()=>t.classList.remove('show'),1200);$$('.volr').forEach(r=>r.value=Math.round(AU.vol*100))}
 function setVolume(v){AU.setVol(clamp(v,0,1));try{localStorage.setItem('cpf-vol',AU.vol)}catch(e){}showVol()}
 
@@ -3461,7 +3467,7 @@ function host(){try{const v=parseFloat(localStorage.getItem('cpf-vol'));if(v>=0&
   $('#sClose').onclick=()=>$('#settings').classList.add('hidden');
   ts.onchange=()=>{S.teams=+ts.value;rebalance();S.kapal.tm=null;S.kapal.act=null;kInit();save();publish(true);if(['join','kapal'].includes(cur()))rerenderGame()};
   $$('.volr').forEach(r=>r.oninput=e=>setVolume(e.target.value/100));$$('.musin').forEach(i=>i.onchange=e=>{AU.init();addMusicFiles(e.target.files);e.target.value=''});
-  MDB.all().then(o=>{for(const k in o)if(TRACKS[k]&&o[k]&&o[k].blob)setTrack(k,o[k].blob,o[k].name);renderTracks();if(AU.ctx)AU.cue(SL[S.slide])});
+  MDB.all().then(o=>{for(const k in o)if(TRACKS[k]&&o[k]&&o[k].blob)setTrack(k,o[k].blob,o[k].name);onlineTracks();renderTracks();if(AU.ctx)AU.cue(SL[S.slide])});
   $('#sCopy').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(joinURL())};
   $('#sNew').onclick=()=>{if(confirm('Buat ruang baru? Semua jawaban & skor akan dihapus dan peserta perlu scan ulang.')){localStorage.removeItem(HKEY);location.reload()}};
   setInterval(hostTick,250);setInterval(()=>publish(false),15000);
