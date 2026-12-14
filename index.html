@@ -390,6 +390,15 @@ body.pl #grain{opacity:.035}
 #ctrl .volr{width:110px;accent-color:var(--gold)}
 #vtoast{position:fixed;left:50%;top:60px;transform:translateX(-50%);z-index:40;padding:10px 20px;border-radius:999px;background:rgba(6,16,31,.85);border:1px solid var(--line);font-size:15px;opacity:0;transition:opacity .3s;pointer-events:none}
 #vtoast.show{opacity:1}
+.mxg{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.mxc{position:relative;padding:18px 24px;border-radius:20px;background:rgba(255,255,255,.06);border:1px solid var(--line);border-left:6px solid var(--c);transition:opacity .5s,transform .5s,box-shadow .5s}
+.mxc.hot{border-color:var(--c);box-shadow:0 0 0 2px var(--c),0 10px 40px rgba(0,0,0,.35);background:rgba(255,255,255,.1)}
+.mxc.dim{opacity:.35}
+.mxt{font-size:26px;font-weight:800}.mxa{font-size:20px;color:var(--c);font-weight:700;margin-top:4px;letter-spacing:.04em}
+.mxe{font-size:20px;color:var(--muted);margin-top:8px;line-height:1.4}
+.mxtag{position:absolute;top:14px;right:18px;font-size:15px;padding:4px 12px;border-radius:99px;background:var(--gold);color:#1b1220;font-weight:800}
+.mxb{height:12px;border-radius:9px;background:rgba(255,255,255,.08);margin-top:14px;overflow:hidden}.mxb i{display:block;height:100%;width:0;background:var(--c);transition:width .6s}
+.mxn{position:absolute;top:16px;right:22px;font-size:40px;font-weight:800;color:var(--c)}
 </style>
 </head>
 <body>
@@ -3029,7 +3038,7 @@ function freshState(){return{room:rid(4),teams:5,slide:0,step:0,seq:0,players:{}
   poll:{open:true,votes:{}},
   quiz:{phase:'intro',i:-1,start:0,ans:{},scores:{},scored:{}},
   kapal:{phase:'intro',r:-1,start:0,locked:false,votes:{},tm:null},
-  kompas:{phase:'word',words:{},misi:{},komit:{}},pm:{open:true,items:{}},kilas:{open:true,votes:{}},shuffled:0}}
+  kompas:{phase:'word',words:{},misi:{},komit:{}},mx:{i:0,phase:'q',ans:{}},kilas:{open:true,votes:{}},shuffled:0}}
 function load(){try{const s=JSON.parse(localStorage.getItem(HKEY));if(s&&s.room)return s}catch(e){}return freshState()}
 let saveT=null;function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(HKEY,JSON.stringify(S))}catch(e){}},250)}
 const cur=()=>SL[S.slide].id;
@@ -3058,19 +3067,19 @@ const timerSVG=()=>`<div class="timer" id="tmr"><svg viewBox="0 0 120 120"><circ
 let slideIv=null;
 const REFS=[
  'Borton, T. (1970). <i>Reach, Touch and Teach</i>. McGraw-Hill.',
+ 'Covey, S. R. (1989). <i>The 7 Habits of Highly Effective People</i>. Free Press.',
  'Di Stefano, G., Gino, F., Pisano, G. P., &amp; Staats, B. (2014). Learning by thinking: How reflection aids performance. <i>HBS Working Paper 14-093</i>.',
  'Drucker, P. F. (1967). <i>The Effective Executive</i>. Harper &amp; Row.',
  'Goldratt, E. M. (1984). <i>The Goal</i>. North River Press.',
  'Kristof-Brown, A. L., Zimmerman, R. D., &amp; Johnson, E. C. (2005). Consequences of individuals’ fit at work. <i>Personnel Psychology, 58</i>(2), 281–342.',
- 'Klein, G. (2007). Performing a project premortem. <i>Harvard Business Review, 85</i>(9), 18–19.',
  'Liedtka, J. M. (1998). Strategic thinking: Can it be taught? <i>Long Range Planning, 31</i>(1), 120–129.',
- 'Mitchell, D. J., Russo, J. E., &amp; Pennington, N. (1989). Back to the future: Temporal perspective in the explanation of events. <i>Journal of Behavioral Decision Making, 2</i>(1), 25–38.',
  'Nisbett, R. E., Peng, K., Choi, I., &amp; Norenzayan, A. (2001). Culture and systems of thought: Holistic versus analytic cognition. <i>Psychological Review, 108</i>(2), 291–310.',
  'Roediger, H. L., &amp; Karpicke, J. D. (2006). Test-enhanced learning. <i>Psychological Science, 17</i>(3), 249–255.',
  'Rolfe, G., Freshwater, D., &amp; Jasper, M. (2001). <i>Critical Reflection for Nursing and the Helping Professions</i>. Palgrave.',
  'Senge, P. M. (1990). <i>The Fifth Discipline</i>. Doubleday.',
  'Sterman, J. D. (1989). Modeling managerial behavior: Misperceptions of feedback in a dynamic decision making experiment. <i>Management Science, 35</i>(3), 321–339.',
  'Thompson, K. (1999). <i>Storytelling in the New Hollywood: Understanding Classical Narrative Technique</i>. Harvard University Press.',
+ 'Zhu, M., Yang, Y., &amp; Hsee, C. K. (2018). The mere urgency effect. <i>Journal of Consumer Research, 45</i>(3), 673–690.',
  '<i>Udāna</i> 6.4 (Tittha Sutta), Kanon Pali — kisah orang buta dan gajah.'];
 
 /* ---- SLIDES ---- */
@@ -3173,12 +3182,13 @@ const SL=[
   <div class="qlist">${[['bullseye','Apakah ini mendekatkan kita ke tujuan?'],['puzzle_piece','Apa dampaknya ke bagian lain?'],['hourglass_not_done','Apa dampaknya 6 bulan lagi?']].map((q,i)=>`<div class="qi" data-s="${i+1}"><div class="n">${i+1}</div>${im(q[0],70)}<div class="tx">${q[1]}</div></div>`).join('')}</div>
   ${SRC('Disarikan dari elemen Liedtka (1998): fokus tujuan · perspektif sistem · berpikir lintas waktu.')}</div>`},
 
-{id:'premortem',seq:3,title:'Pre-mortem',steps:3,html:()=>`<div class="slide"><div class="kicker a">Alat kedua · Pre-mortem</div><div class="h2">${sp('Cari masalahnya sebelum terjadi',140)}</div>
-  <div class="lead a" style="--d:.7;font-size:27px;max-width:1300px;margin-bottom:30px">Caranya: anggap pekerjaan kita <span class="gold">sudah gagal</span>, lalu tanyakan “kenapa?”. Jawabannya adalah risiko yang masih bisa kita cegah dari sekarang.</div>
-  <div class="grid3">${[['hourglass_not_done','Anggap sudah gagal','Contoh: pesanan besar pelanggan terlambat dikirim dan dikomplain.'],['writing_hand','Tanya: kenapa?','Tinta habis? Mesin rusak? Info dari bagian lain telat? Tulis semua kemungkinan, tanpa menyalahkan orang.'],['gear','Cegah dari sekarang','Pilih penyebab yang paling mungkin, lalu cegah. Misalnya: cek stok tinta seminggu sebelumnya.']].map((m,i)=>`<div class="card tilt" data-s="${i+1}"><span class="ico">${im(m[0],80,'float')}</span><div class="ct">${i+1}. ${m[1]}</div><div class="cd">${m[2]}</div></div>`).join('')}</div>
-  ${SRC('Pre-mortem: Klein (2007), <i>Harvard Business Review</i>. Membayangkan suatu kejadian seolah sudah terjadi membantu orang menemukan penyebabnya sekitar 30% lebih baik (Mitchell, Russo, &amp; Pennington, 1989).')}</div>`},
+{id:'matriks',seq:3,title:'Penting vs mendesak',steps:2,html:()=>`<div class="slide"><div class="kicker a">Alat kedua · Matriks Penting–Mendesak</div><div class="h2">${sp('Yang mendesak sering mengalahkan yang penting',130)}</div>
+  <div class="lead a" style="--d:.7;font-size:26px;max-width:1400px;margin-bottom:24px">Penelitian menemukan orang cenderung memilih tugas yang <b>mendesak</b>, walaupun hasilnya lebih kecil daripada tugas yang <span class="gold">penting</span>. Makin merasa sibuk, makin kuat kecenderungannya.</div>
+  <div class="mxg" data-s="1">${MXQ.map((q,i)=>`<div class="mxc ${i===1?'hot':''}" style="--c:${q[2]}"><div class="mxt">${i+1}. ${q[0]}</div><div class="mxa">${q[1]}</div><div class="mxe">${q[3]}</div>${i===1?'<div class="mxtag">Di sinilah “lihat jauh”</div>':''}</div>`).join('')}</div>
+  <div class="lead" data-s="2" style="margin-top:22px;font-size:26px">Kuadran 2 tidak pernah menagih. <span class="gold">Kalau tidak dijadwalkan, ia selalu kalah oleh yang mendesak.</span></div>
+  ${SRC('Matriks penting–mendesak dipopulerkan oleh Covey (1989). Kecenderungan memilih yang mendesak: Zhu, Yang, &amp; Hsee (2018), <i>Journal of Consumer Research</i>.')}</div>`},
 
-{id:'pmgo',seq:3,title:'Pre-mortem bersama',game:1,html:()=>`<div class="slide" id="gp"></div>`,enter:el=>renderPM(el),live:el=>livePM(el),next:()=>{if(S.pm.open){S.pm.open=false;AU.sfx('chime');return true}return false}},
+{id:'mxgo',seq:3,title:'Masuk kuadran mana?',game:1,html:()=>`<div class="slide" id="gmx"></div>`,enter:el=>renderMX(el),live:el=>liveMX(el),next:()=>nextMX()},
 
 {id:'ba2',seq:3,title:'Lihat Jauh dalam praktik',steps:3,html:()=>`<div class="slide"><div class="kicker a">Lihat Jauh · seperti apa penerapannya?</div><div class="h2">${sp('Dari “yang penting jalan” menjadi “yang penting tepat arah”',110)}</div>
   ${baRows([['“Kerjakan saja yang disuruh.”','“Saya pahami dulu kenapa tugas ini ada.”'],['“Semua penting, semua urgent.”','“Mana yang paling berdampak? Itu dulu.”'],['“Pilih yang paling murah hari ini.”','“Pilih yang paling menguntungkan dalam jangka panjang.”']])}</div>`},
@@ -3228,10 +3238,29 @@ const SL=[
 function setSeqUI(sl){const s=sl.seq||1;document.body.classList.remove('s1','s2','s3','s4');document.body.classList.add('s'+s);BG.setSeq(sl.sky||s);BG.progress(S.slide/(SL.length-1));
   const h=$('#hudT');if(h)h.innerHTML=`Babak ${SEQN[s][0]} · ${SEQN[s][2]}`;$$('#hud .seg i').forEach((e,i)=>{e.classList.toggle('on',i+1===s);e.classList.toggle('done',i+1<s)})}
 
-/* ---- PRE-MORTEM ---- */
-function renderPM(el){const g=$('#gp',el)||el;g.innerHTML=`<div class="kicker a">${im('writing_hand',34)} Pre-mortem bersama · jawab lewat HP</div><div class="h2" style="font-size:52px;margin-bottom:14px">${sp('Desember 2027. Visi kita gagal tercapai. Apa penyebab yang paling mungkin?',90)}</div><div class="wall" id="pmw"></div><div class="answered" id="pmn"></div>`;el.dataset.k='';livePM(el)}
-function livePM(el){const all=Object.values(S.pm.items),w=$('#pmw',el),n=$('#pmn',el);if(n)n.innerHTML=S.pm.open?`${all.length} jawaban masuk · tekan ▶ untuk menutup`:`<span class="gold">Dari semua penyebab ini, mana yang bisa kita cegah mulai bulan depan?</span>`;
-  if(!w)return;const show=all.slice(-9),k=show.join('|');if(w.dataset.k===k)return;w.dataset.k=k;w.innerHTML=show.map((t,i)=>`<div class="card" style="animation-delay:${i*.06}s">${esc(t)}</div>`).join('')}
+/* ---- MATRIKS ---- */
+const MXQ=[['Penting & mendesak','Kerjakan sekarang','var(--coral)','Komplain pelanggan, mesin rusak saat order jalan.'],
+ ['Penting, tidak mendesak','Jadwalkan','var(--gold)','Perawatan rutin, melatih rekan, memperbaiki SOP.'],
+ ['Mendesak, kurang penting','Sederhanakan','#6fb8ff','Permintaan yang minta cepat tapi dampaknya kecil.'],
+ ['Tidak keduanya','Kurangi','#9aa3b5','Kegiatan yang tidak membawa hasil apa pun.']];
+const MX=[
+ {t:'Pelanggan komplain warna cetak, barang harus diganti besok.',s:0,x:'Penting dan mendesak: tangani sekarang.'},
+ {t:'Perawatan rutin mesin yang saat ini masih jalan normal.',s:1,x:'Tidak ada yang menagih hari ini. Kalau ditunda terus, suatu saat berubah jadi mesin rusak saat order jalan.'},
+ {t:'Membalas chat grup yang minta dijawab cepat, padahal isinya info umum.',s:2,x:'Terasa mendesak, tapi dampaknya kecil. Cukup dibalas singkat, atau di jam tertentu.'},
+ {t:'Melatih operator baru supaya paham standar warna.',s:1,x:'Hasilnya baru terasa beberapa bulan lagi, tapi mencegah komplain yang sama terulang.'},
+ {t:'Memperbarui SOP yang sudah tidak sesuai dengan cara kerja sekarang.',s:1,x:'Kuadran 2 lagi. Lihat polanya?'}];
+function mxCounts(i){const v=Object.values(S.mx.ans[i]||{});return[0,1,2,3].map(q=>v.filter(x=>x===q).length)}
+function nextMX(){const m=S.mx;if(m.phase==='q'){m.phase='r';AU.sfx('chime');return true}
+  if(m.phase==='r'){if(m.i<MX.length-1){m.i++;m.phase='q';AU.sfx('tick');return true}m.phase='done';AU.sfx('win');return true}return false}
+function renderMX(el){const g=$('#gmx',el)||el,m=S.mx;
+  if(m.phase==='done'){g.innerHTML=`<div class="kicker a">${im('hourglass_not_done',34)} Masuk kuadran mana? · selesai</div><div class="h2" style="font-size:64px">${sp('Pekerjaan “lihat jauh” hampir selalu ada di kuadran 2.',110)}</div><div class="lead a" style="--d:.8;font-size:30px;max-width:1300px">Penting, tapi tidak ada yang menagih. <span class="gold">Pekerjaan kuadran 2 apa yang akan kamu jadwalkan minggu depan?</span></div>`;return}
+  const q=MX[m.i];g.innerHTML=`<div class="kicker a">${im('hourglass_not_done',34)} Masuk kuadran mana? · ${m.i+1} dari ${MX.length} · jawab lewat HP</div>
+  <div class="h2" style="font-size:54px;margin-bottom:22px">${sp('“'+q.t+'”',90)}</div>
+  <div class="mxg mxv">${MXQ.map((o,i)=>`<div class="mxc ${m.phase==='r'?(i===q.s?'hot':'dim'):''}" style="--c:${o[2]}"><div class="mxt">${i+1}. ${o[0]}</div><div class="mxa">${o[1]}</div><div class="mxb"><i id="mxf${i}"></i></div><div class="mxn" id="mxn${i}">0</div></div>`).join('')}</div>
+  <div class="answered" id="mxs"></div>`;liveMX(el)}
+function liveMX(el){const m=S.mx;if(m.phase==='done')return;const c=mxCounts(m.i),n=c.reduce((a,b)=>a+b,0);
+  c.forEach((v,i)=>{const f=$('#mxf'+i,el);if(f){f.style.width=(n?v/n*100:0)+'%';$('#mxn'+i,el).textContent=v}});
+  const t=$('#mxs',el);if(t)t.innerHTML=m.phase==='q'?`${n} jawaban · tekan ▶ untuk melihat saran`:`<span class="gold">${esc(MX[m.i].x)}</span>`}
 /* ---- QUIZ ---- */
 function quizCounts(i){const A=S.quiz.ans[i]||{};const v=Object.values(A);return{n:v.length,S:v.filter(a=>a.v==='S').length,L:v.filter(a=>a.v==='L').length}}
 function scoreQuiz(i){const z=S.quiz;if(z.scored[i])return;z.scored[i]=1;const q=QUIZ[i],A=z.ans[i]||{};
@@ -3366,7 +3395,7 @@ function pubState(){const sl=SL[S.slide],asg={};named().forEach(k=>asg[k]=S.play
      if(z.phase==='r'){const q=QUIZ[z.i];return{...b,ph:'quiz_r',qi:z.i,n:QUIZ.length,text:q.t,c:q.c,x:q.x,sc:z.scores}}
      if(z.phase==='board')return{...b,ph:'quiz_b',top:top5(),sc:z.scores};return{...b,ph:'quiz_i'}}
    case'kintro':return{...b,ph:'kapal_i'};
-   case'pmgo':return{...b,ph:S.pm.open?'pm':'pmx'};
+   case'mxgo':{const m=S.mx;if(m.phase==='done')return{...b,ph:'mxx'};const q=MX[m.i];return{...b,ph:m.phase==='q'?'mx_q':'mx_r',qi:m.i,n:MX.length,text:q.t,s:q.s,note:q.x,opts:MXQ.map(o=>o[0]+' · '+o[1])}}
    case'acak':{const crew=Array.from({length:S.teams},(_,i)=>named().filter(k=>S.players[k].t===i).map(k=>S.players[k].n));return{...b,ph:'acak',done:!!S.shuffled,crew}}
    case'kilas':return{...b,ph:S.kilas.open?'kilas':'kilasx',opts:KILAS};
    case'kapal':{kInit();const k=S.kapal,R=ROUNDS[k.r]||null;const tm=k.tm.map(t=>({K:t.K,H:t.H,P:t.P,pos:Math.round(t.pos),last:t.last,ev:t.ev,kom:t.kom}));
@@ -3393,7 +3422,7 @@ function onAns(a){if(!a||!a.pid||typeof a.pid!=='string')return;const pid=a.pid.
    case'kilas':if(id==='kilas'&&S.kilas.open&&[0,1,2,3].includes(a.v))S.kilas.votes[pid]=a.v;break;
    case'word':if(id==='kompas'&&S.kompas.phase==='word'){const w=cleanWord(a.v);if(w)S.kompas.words[pid]=w}break;
    case'misi':if(id==='kompas'&&S.kompas.phase==='misi'&&[0,1,2].includes(a.v))S.kompas.misi[pid]=a.v;break;
-   case'pm':if(id==='pmgo'&&S.pm.open){const t=String(a.v||'').replace(/\s+/g,' ').trim().slice(0,120);if(t)S.pm.items[pid]=t}break;
+   case'mx':{const m=S.mx;if(id==='mxgo'&&m.phase==='q'&&a.q===m.i&&[0,1,2,3].includes(a.v)){(m.ans[m.i]=m.ans[m.i]||{})[pid]=a.v}break}
    case'komit':if(id==='kompas'&&S.kompas.phase==='komit'&&Number.isInteger(a.v)&&a.v>=0&&a.v<KOMIT.length)S.kompas.komit[pid]=a.v;break;
   }
   save();queueLive()}
@@ -3446,7 +3475,7 @@ function crInit(){const u=joinURL(),file=location.protocol==='file:';$('#crRoom'
 function crLive(){const n=$('#crN');if(!n)return;const N=named().length;n.textContent=N;const tn=$('#crTeamNote');if(tn)tn.textContent=N?`${N} peserta → ±${Math.ceil(N/S.teams)} orang per kapal`:`35 peserta → 7 orang per kapal (5 tim)`;if(S.uji)$('#crUji').innerHTML='<span class="okc">tersambung ✓</span>'}
 function fsToggle(){try{const d=document;if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else{const e=d.documentElement,f=e.requestFullscreen||e.webkitRequestFullscreen;if(f){const r=f.call(e);if(r&&r.catch)r.catch(()=>{})}}}catch(e){}}
 function host(){try{const v=parseFloat(localStorage.getItem('cpf-vol'));if(v>=0&&v<=1)AU.vol=v}catch(e){}try{BG.lo=localStorage.getItem('cpf-perf')==='lo'}catch(e){}
-  $('#host').classList.remove('hidden');S=load();S.kilas=S.kilas||{open:true,votes:{}};S.pm=S.pm||{open:true,items:{}};
+  $('#host').classList.remove('hidden');S=load();S.kilas=S.kilas||{open:true,votes:{}};S.mx=S.mx||{i:0,phase:'q',ans:{}};
   if(S.teams<2||S.teams>8)S.teams=5;
   initBG(false);fit();addEventListener('resize',fit);
   TR=Transport(S.room,{onAns,onStatus:ok=>{const cc=$('#crConn');if(cc)cc.innerHTML=ok?`<span class="okc">${LOCAL?'lokal':'terhubung'} ✓</span>`:'<span class="bad">menyambung…</span>';const c=$('#conn');c.classList.toggle('ok',ok);$('span',c).textContent=ok?(LOCAL?'Mode lokal':'Terhubung')+' · '+S.room:'Menyambung…';if(ok)publish(true)}});
@@ -3536,8 +3565,9 @@ function pview(st){const T=myTeam(),tc=T!=null?TEAMS[T]:['…','#9db0cc'];
   case'word':{const s=PL.sent.word;return`<div class="pk">Kompas Visi · 1/3</div><div class="pt">Satu kata harapanmu untuk tahun depan</div><input class="pin" id="pw" maxlength="20" placeholder="contoh: berkembang" value="${esc(s||'')}"><button class="pgo" id="pgo">${s?'Ganti kata':'Kirim'}</button><div class="ps" id="pst" style="margin-top:12px;text-align:center">${s?'✓ Terkirim — lihat di layar!':''}</div>`}
   case'misi':{const s=PL.sel.misi;return`<div class="pk">Kompas Visi · 2/3</div><div class="pt" style="font-size:24px">Misi mana yang paling bisa kamu dukung lewat pekerjaanmu?</div>${st.misi.map((m,i)=>`<button class="pbtn ${s===i?'sel':''}" data-v="${i}"><span class="lt" style="background:none">${im(['trophy','light_bulb','handshake'][i],32)}</span><span>${esc(m)}</span></button>`).join('')}<div class="ps" id="pst" style="text-align:center">${s!=null?'✓ Terkirim':''}</div>`}
   case'komit':{const s=PL.sel.komit;return`<div class="pk">Kompas Visi · 3/3</div><div class="pt" style="font-size:24px">Komitmen pribadiku untuk visi CPF</div><div class="ps" style="margin:-8px 0 12px">Pilih satu yang paling ingin kamu jalankan tahun depan.</div>${st.komit.map((m,i)=>`<button class="pbtn ${s===i?'sel':''}" data-v="${i}"><span class="lt" style="background:none">${im(m[0],30)}</span><span>${esc(m[1])}<br><small class="muted">Misi ${m[2]+1}</small></span></button>`).join('')}<div class="ps" id="pst" style="text-align:center">${s!=null?'✓ Komitmenmu tercatat':''}</div>`}
-  case'pm':{const s=PL.sent.pm;return`<div class="pk">Pre-mortem bersama</div><div class="pt" style="font-size:24px">Desember 2027, visi kita gagal tercapai. Apa penyebab yang paling mungkin?</div><textarea class="pin" id="pw" maxlength="120" rows="3" placeholder="contoh: tiap bagian jalan sendiri-sendiri">${esc(s||'')}</textarea><button class="pgo" id="pgo">${s?'Perbarui':'Kirim'}</button><div class="ps" id="pst" style="margin-top:12px;text-align:center">${s?'✓ Terkirim, tampil di layar tanpa nama.':'Jawabanmu tampil di layar tanpa nama.'}</div>`}
-  case'pmx':return`<div class="res">${im('writing_hand',90,'float')}</div><div class="pt" style="text-align:center">Terima kasih</div><div class="ps" style="text-align:center">Lihat layar: penyebab mana yang bisa kita cegah dari sekarang?</div>`;
+  case'mx_q':{const s=PL.sel['mx'+st.qi];return`<div class="pk">Masuk kuadran mana? · ${st.qi+1}/${st.n}</div><div class="pt" style="font-size:23px">“${esc(st.text)}”</div>${st.opts.map((o,i)=>`<button class="pbtn ${s===i?'sel':''}" data-v="${i}"><span class="lt">${i+1}</span><span>${esc(o)}</span></button>`).join('')}<div class="ps" id="pst" style="text-align:center">${s!=null?'✓ Terkirim, masih bisa diganti':''}</div>`}
+  case'mx_r':{const s=PL.sel['mx'+st.qi];return`<div class="pk">Saran · ${st.qi+1}/${st.n}</div><div class="pt" style="font-size:22px">“${esc(st.text)}”</div><div class="pcard"><div class="pk" style="margin-bottom:6px">Kuadran ${st.s+1}</div><b>${esc(st.opts[st.s])}</b><div class="ps" style="margin-top:8px">${esc(st.note)}</div></div><div class="ps" style="text-align:center">${s==null?'Kamu belum memilih.':s===st.s?'✓ Pilihanmu sama dengan saran.':'Pilihanmu: kuadran '+(s+1)+'. Tidak apa-apa, bahas dengan rekan di sebelahmu.'}</div>`}
+  case'mxx':return`<div class="res">${im('hourglass_not_done',90,'float')}</div><div class="pt" style="text-align:center">Pekerjaan kuadran 2 apa yang akan kamu jadwalkan minggu depan?</div><div class="ps" style="text-align:center">Penting, tapi tidak ada yang menagih.</div>`;
   case'end':return`<div class="res">${im('compass',100,'float')}</div><div class="pt" style="text-align:center">Terima kasih!</div><div class="pcard"><div class="pk" style="margin-bottom:10px">Bawa pulang: 3 Pertanyaan Strategis</div><div style="line-height:1.9">1. Apakah ini mendekatkan kita ke tujuan?<br>2. Apa dampaknya ke bagian lain?<br>3. Apa dampaknya 6 bulan lagi?</div></div><div class="pt" style="text-align:center;font-size:22px"><span class="gtext">Lihat Lebar · Lihat Jauh</span></div>`;
   }return`<div class="res">👀</div><div class="pt" style="text-align:center">Perhatikan layar</div>`}
 function pgauge(t){return G3.map(([k,e,l])=>{const v=t[k],c=v<30?'var(--coral)':v<50?'var(--gold)':'var(--green)';return`<div style="display:flex;align-items:center;gap:10px;margin:6px 0"><span style="width:130px;font-size:14px">${im(e,18)} ${l}</span><div class="pbar" style="flex:1;margin:0"><i style="width:${v}%;background:${c}"></i></div><b style="width:30px;text-align:right;color:${c}">${v}</b></div>`}).join('')}
@@ -3550,11 +3580,12 @@ function pbind(st){
     if(PL.st===st)prender()});
   if(st.ph==='poll')choose('poll','poll');
   if(st.ph==='quiz_q')choose('q'+st.qi,'quiz',st.qi);
+  if(st.ph==='mx_q')choose('mx'+st.qi,'mx',st.qi);
   if(st.ph==='kapal_q'&&!st.locked)choose('k'+st.r,'kapal',st.r);
   if(st.ph==='misi')choose('misi','misi');
   if(st.ph==='komit')choose('komit','komit');
   if(st.ph==='kilas')choose('kilas','kilas');
-  if(st.ph==='word'||st.ph==='pm'){const k=st.ph;$('#pgo').onclick=async()=>{let v;if(k==='komit'){const a=$('#pw1').value.trim().replace(/[,.]+$/,''),b=$('#pw2').value.trim();if(!a||!b){flash('Lengkapi kedua bagian dulu.',true);return}v=`Jika ${a}, maka saya akan ${b}`}else v=$('#pw').value.trim();if(!v)return;flash('Mengirim…');const ok=await pSend(k,v);if(!ok){flash('Gagal terkirim, coba lagi.',true);return}PL.sent[k]=v;prender()}}
+  if(st.ph==='word'){const k=st.ph;$('#pgo').onclick=async()=>{let v;if(k==='komit'){const a=$('#pw1').value.trim().replace(/[,.]+$/,''),b=$('#pw2').value.trim();if(!a||!b){flash('Lengkapi kedua bagian dulu.',true);return}v=`Jika ${a}, maka saya akan ${b}`}else v=$('#pw').value.trim();if(!v)return;flash('Mengirim…');const ok=await pSend(k,v);if(!ok){flash('Gagal terkirim, coba lagi.',true);return}PL.sent[k]=v;prender()}}
   ptick()}
 
 /* ================= BOOT ================= */
