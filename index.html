@@ -2988,7 +2988,7 @@ const sp=(t,b=300)=>t.split(' ').map((w,i)=>`<span class="w" style="--i:${i};--b
 const SRC=t=>`<div class="src">${t}</div>`;
 const chap=(n,ic,q)=>{const s=SEQN[n];return`<div class="slide chap"><div class="lb lbt"></div><div class="lb lbb"></div><div class="icn a" style="--d:.9"><div class="float">${im(ic,180)}</div></div>
   <div class="tcode a" style="--d:.5">${s[5]} &nbsp;·&nbsp; BABAK ${s[0]} / IV</div>
-  <div class="rn a">${s[0]}</div><div class="kicker a" style="--d:.35">${s[1]} &nbsp;·&nbsp; ${s[3]}</div>
+  <div class="rn a">${s[0]}</div><div class="kicker a" style="--d:.35">Babak ${s[0]} &nbsp;·&nbsp; ${s[1]}</div>
   <div class="ct2">${sp(s[2],600)}</div><div class="q a" style="--d:1.3">${q}</div>
   <div class="cyc a" style="--d:1.7">${[1,2,3,4].map(i=>`<span class="${i===n?'on':i<n?'done':''}">${SEQN[i][0]} · ${SEQN[i][6]}</span>`).join('')}</div></div>`};
 const baRows=rows=>`<div class="bah"><span class="coral">Sebelum</span><span></span><span style="color:var(--green)">Sesudah</span></div>`+rows.map((r,i)=>`<div class="ba" data-s="${i+1}"><div class="bf">${r[0]}</div><div class="ar">➜</div><div class="af">${r[1]}</div></div>`).join('');
@@ -3005,10 +3005,8 @@ const REFS=[
  'Kristof-Brown, A. L., Zimmerman, R. D., &amp; Johnson, E. C. (2005). Consequences of individuals’ fit at work. <i>Personnel Psychology, 58</i>(2), 281–342.',
  'Klein, G. (2007). Performing a project premortem. <i>Harvard Business Review, 85</i>(9), 18–19.',
  'Liedtka, J. M. (1998). Strategic thinking: Can it be taught? <i>Long Range Planning, 31</i>(1), 120–129.',
- 'Lubis, M. (1981). <i>Teknik Mengarang</i>. Memuat tahapan alur menurut S. Tasrif.',
  'Mitchell, D. J., Russo, J. E., &amp; Pennington, N. (1989). Back to the future: Temporal perspective in the explanation of events. <i>Journal of Behavioral Decision Making, 2</i>(1), 25–38.',
  'Nisbett, R. E., Peng, K., Choi, I., &amp; Norenzayan, A. (2001). Culture and systems of thought: Holistic versus analytic cognition. <i>Psychological Review, 108</i>(2), 291–310.',
- 'Nurgiyantoro, B. (2013). <i>Teori Pengkajian Fiksi</i> (edisi revisi). Gadjah Mada University Press.',
  'Roediger, H. L., &amp; Karpicke, J. D. (2006). Test-enhanced learning. <i>Psychological Science, 17</i>(3), 249–255.',
  'Rolfe, G., Freshwater, D., &amp; Jasper, M. (2001). <i>Critical Reflection for Nursing and the Helping Professions</i>. Palgrave.',
  'Senge, P. M. (1990). <i>The Fifth Discipline</i>. Doubleday.',
@@ -3045,8 +3043,8 @@ const SL=[
 {id:'peta',seq:1,title:'Satu jam, empat babak',steps:4,html:()=>{const G=['linear-gradient(180deg,#191a46,#6a4588 55%,#f3a27c)','linear-gradient(180deg,#07304f,#13658f 55%,#5fb2cc)','linear-gradient(180deg,#1e1035,#772f5d 55%,#f27c46)','linear-gradient(180deg,#02040d,#081230 55%,#17285a)'],I=['sunrise','world_map','telescope','crescent_moon'],
   T=['Kita lihat lagi visi perusahaan, lalu satu pertanyaan besar.','Masalah jarang berdiri sendiri. Kita belajar melihat utuh.','Yang sibuk belum tentu sampai. Kita belajar melihat ke depan.','Satu pelayaran, satu badai, lalu janji kecil untuk besok.'];
   return`<div class="slide" style="padding-top:56px"><div class="kicker a">Susunan sesi hari ini</div><div class="h2" style="margin-bottom:10px">${sp('Satu jam, empat babak',150)}</div>
-  <div class="strip a" style="--d:.8">${[1,2,3,4].map(i=>{const q=SEQN[i];return`<div class="frame" data-s="${i}" style="background:${G[i-1]}"><span class="ftc">${q[5]}</span><div class="fic">${im(I[i-1],70)}</div><div class="fb"><div class="fk">Babak ${q[0]} · ${q[3]}</div><div class="ft">${q[2]}</div><div class="fd">${T[i-1]}</div><div class="fe">${q[4]}</div></div></div>`}).join('')}</div>
-  ${SRC('Thompson, K. (1999), <i>Storytelling in the New Hollywood</i>: setup, complicating action, development, climax. Padanan tahapan alur: S. Tasrif (dalam Lubis); Nurgiyantoro (2013), <i>Teori Pengkajian Fiksi</i>.')}</div>`}},
+  <div class="strip a" style="--d:.8">${[1,2,3,4].map(i=>{const q=SEQN[i];return`<div class="frame" data-s="${i}" style="background:${G[i-1]}"><span class="ftc">${q[5]}</span><div class="fic">${im(I[i-1],70)}</div><div class="fb"><div class="fk">Babak ${q[0]} · ${q[1]}</div><div class="ft">${q[2]}</div><div class="fd">${T[i-1]}</div></div></div>`}).join('')}</div>
+  ${SRC('Struktur empat babak: Thompson, K. (1999), <i>Storytelling in the New Hollywood</i>.')}</div>`}},
 
 {id:'chap1',seq:1,title:'Babak I · Pagi di Dermaga',html:()=>chap(1,'sunrise','“Sebelum berlayar, kita lihat dulu ke mana kapal ini mau pergi.”')},
 
@@ -3422,7 +3420,7 @@ function myTeam(){const a=PL.st&&PL.st.asg,t=a?a[PL.me.pid]:null;return t==null?
 function pview(st){const T=myTeam(),tc=T!=null?TEAMS[T]:['…','#9db0cc'];
   switch(st.ph){
   case'lobby':if(T==null&&PL.me.pid.startsWith('UJI-'))return`<div class="ticket" style="text-align:center"><div class="tk">Uji koneksi</div><div style="font-size:60px;margin:10px 0">✅</div><div class="tt">Koneksi berhasil</div><div class="ps" style="margin-top:8px">HP ini terhubung ke layar pemateri. Peserta uji tidak dimasukkan ke tim dan tidak dihitung. Tab/HP ini boleh ditutup.</div></div>`;if(T==null)return`<div class="ticket" style="text-align:center"><div class="tk">Boarding</div><div class="tt" style="margin:14px 0">Halo, ${esc(PL.me.name)}</div><div class="ps">Sedang membagikan kapal…</div></div>`;return`<div class="ticket" style="text-align:center"><div class="tk">Boarding berhasil</div><div style="margin:10px 0">${shipSVG(tc[1]).replace('<svg','<svg width="120" height="90"')}</div><div class="tt">Selamat datang,<br>${esc(PL.me.name)}</div><div class="cut"></div><div class="ps">Kapalmu</div><div style="font-size:26px;font-weight:800;color:${tc[1]}">${tc[0]}</div><div class="ps" style="margin-top:14px;font-size:13px">Film segera dimulai. Ketuk namamu di pojok kanan atas kalau ingin mengganti nama.</div></div>`;
-  case'watch':{const q=SEQN[st.bk]||SEQN[1];return`<div class="cine"><div class="onair"><i></i>SEDANG TAYANG DI LAYAR</div><div class="rnp">${q[0]}</div><div class="ps" style="font-size:12px;letter-spacing:.2em;text-transform:uppercase">Babak ${q[0]} · ${q[3]}</div><div class="ctp" style="margin-top:6px">${q[2]}</div><div class="slp">Adegan: ${esc(st.title)}</div></div><div class="ps" style="text-align:center;margin-top:16px">Simpan HP sebentar dan nikmati layar besar.<br>Game berikutnya muncul otomatis di sini.</div>`}
+  case'watch':{const q=SEQN[st.bk]||SEQN[1];return`<div class="cine"><div class="onair"><i></i>SEDANG TAYANG DI LAYAR</div><div class="rnp">${q[0]}</div><div class="ps" style="font-size:12px;letter-spacing:.2em;text-transform:uppercase">Babak ${q[0]} · ${q[1]}</div><div class="ctp" style="margin-top:6px">${q[2]}</div><div class="slp">Adegan: ${esc(st.title)}</div></div><div class="ps" style="text-align:center;margin-top:16px">Simpan HP sebentar dan nikmati layar besar.<br>Game berikutnya muncul otomatis di sini.</div>`}
   case'poll':{const s=PL.sel.poll;return`<div class="pk">Pertanyaan pembuka</div><div class="pt">${esc(st.q)}</div>${st.opts.map((o,i)=>`<button class="pbtn ${s===i?'sel':''}" data-v="${i}">${esc(o)}</button>`).join('')}<div class="ps" id="pst">${s!=null?'✓ Terkirim — boleh diganti selama voting dibuka.':''}</div>`}
   case'pollx':return`<div class="res">🔒</div><div class="pt" style="text-align:center">Voting ditutup</div><div class="ps" style="text-align:center">${PL.sel.poll!=null?'Jawabanmu: <b>'+esc(st.opts[PL.sel.poll])+'</b>. ':''}Kita jawab bersama di akhir acara.</div>`;
   case'quiz_i':return`<div class="res">${im('magnifying_glass_tilted_left',80)}${im('telescope',80)}</div><div class="pt" style="text-align:center">Kuis: Sempit atau Luas?</div><div class="ps" style="text-align:center">Siap-siap! Jawab secepat dan setepat mungkin.</div>`;
