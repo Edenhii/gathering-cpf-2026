@@ -3051,7 +3051,7 @@ const teamOf=pid=>{const p=S.players[pid];return p&&p.t!=null&&p.t<S.teams?p.t:-
 const shipSVG=(col)=>`<svg viewBox="0 0 80 60"><path d="M6 40 L74 40 L63 55 L17 55 Z" fill="#14253f" stroke="rgba(255,255,255,.7)" stroke-width="1.5"/><line x1="40" y1="5" x2="40" y2="41" stroke="#e8eefc" stroke-width="2.2"/><path d="M42.5 7 L68 37 L42.5 37 Z" fill="${col}"/><path d="M37.5 12 L16 37 L37.5 37 Z" fill="${col}" opacity=".65"/><path d="M40 5 L50 8 L40 11Z" fill="#e9b949"/></svg>`;
 
 /* ---- slide helpers ---- */
-const SEQN=[null,['I','Fajar','Pagi di Dermaga','Penyituasian','Setup','00:00','Dermaga'],['II','Siang','Gajah dalam Gelap','Pemunculan konflik','Complicating action','00:15','Gajah'],['III','Senja','Ke Arah Cakrawala','Peningkatan konflik','Development','00:30','Cakrawala'],['IV','Malam','Badai dan Bintang Penunjuk','Klimaks &amp; penyelesaian','Climax &amp; epilogue','00:45','Bintang']];
+const SEQN=[null,['I','Fajar','Layar Terkembang','Penyituasian','Setup','00:00','Layar'],['II','Siang','Gajah di Pelupuk Mata','Pemunculan konflik','Complicating action','00:15','Gajah'],['III','Senja','Seribu Tahun Lagi','Peningkatan konflik','Development','00:30','Seribu Tahun'],['IV','Malam','Arus Balik','Klimaks &amp; penyelesaian','Climax &amp; epilogue','00:45','Arus Balik']];
 const MUS=[null,'dawn','day','dusk','night'];
 const sp=(t,b=300)=>t.split(' ').map((w,i)=>`<span class="w" style="--i:${i};--b:${b}ms">${w}</span>`).join(' ');
 const SRC=t=>`<div class="src">${t}</div>`;
@@ -3108,12 +3108,12 @@ const SL=[
    ch.dataset.n=ps.length;while(ch.children.length>40)ch.removeChild(ch.firstChild);}},
 
 {id:'peta',seq:1,title:'Satu jam, empat babak',steps:4,html:()=>{const G=['linear-gradient(180deg,#191a46,#6a4588 55%,#f3a27c)','linear-gradient(180deg,#07304f,#13658f 55%,#5fb2cc)','linear-gradient(180deg,#1e1035,#772f5d 55%,#f27c46)','linear-gradient(180deg,#02040d,#081230 55%,#17285a)'],I=['sunrise','world_map','telescope','crescent_moon'],
-  T=['Kita lihat lagi visi perusahaan, lalu satu pertanyaan besar.','Masalah jarang berdiri sendiri. Kita belajar melihat utuh.','Yang sibuk belum tentu sampai. Kita belajar melihat ke depan.','Satu pelayaran, satu badai, lalu janji kecil untuk besok.'];
+  T=['Sebelum berangkat, kita pastikan dulu ke mana kapal ini menuju.','Yang besar sering tak terlihat justru karena terlalu dekat.','Chairil ingin hidup seribu tahun lagi. Kita cukup belajar melihat setahun ke depan.','Delapan ronde, tiga badai, lalu janji kecil untuk tahun depan.'];
   return`<div class="slide" style="padding-top:56px"><div class="kicker a">Susunan sesi hari ini</div><div class="h2" style="margin-bottom:10px">${sp('Satu jam, empat babak',150)}</div>
   <div class="strip a" style="--d:.8">${[1,2,3,4].map(i=>{const q=SEQN[i];return`<div class="frame" data-s="${i}" style="background:${G[i-1]}"><span class="ftc">${q[5]}</span><div class="fic">${im(I[i-1],70)}</div><div class="fb"><div class="fk">Babak ${q[0]} · ${q[1]}</div><div class="ft">${q[2]}</div><div class="fd">${T[i-1]}</div></div></div>`}).join('')}</div>
-  ${SRC('Struktur empat babak: Thompson, K. (1999), <i>Storytelling in the New Hollywood</i>.')}</div>`}},
+  ${SRC('Struktur empat babak: Thompson (1999). Judul babak meminjam <i>Layar Terkembang</i> (Sutan Takdir Alisjahbana, 1936), peribahasa “gajah di pelupuk mata”, sajak “Aku” (Chairil Anwar, 1943), dan <i>Arus Balik</i> (Pramoedya Ananta Toer, 1995).')}</div>`}},
 
-{id:'chap1',seq:1,title:'Babak I · Pagi di Dermaga',html:()=>chap(1,'sunrise','“Sebelum berlayar, kita lihat dulu ke mana kapal ini mau pergi.”')},
+{id:'chap1',seq:1,title:'Babak I · Layar Terkembang',html:()=>chap(1,'sunrise','“Sekali layar terkembang, surut kita berpantang.” — peribahasa Melayu')},
 
 {id:'visi',seq:1,title:'Visi perusahaan',steps:2,html:()=>`<div class="slide"><div class="kicker a">Visi PT Cahaya Prima Flexibles</div>
   <div class="quote a" style="--d:.2;margin:34px 0 46px">“Merevolusi industri kecil dan menengah dengan kemasan <span class="hl">premium</span> yang <span class="hl">terjangkau dalam harga</span> dan <span class="hl">jumlah pesanan</span>.”</div>
@@ -3132,7 +3132,7 @@ const SL=[
  next:()=>{if(S.poll.open){S.poll.open=false;AU.sfx('chime');return true}return false}},
 
 /* ===== II · SIANG — LIHAT LEBAR ===== */
-{id:'chap2',seq:2,title:'Babak II · Gajah dalam Gelap',html:()=>chap(2,'world_map','“Masing-masing memegang satu bagian. Tidak ada yang melihat gajahnya utuh.”')},
+{id:'chap2',seq:2,title:'Babak II · Gajah di Pelupuk Mata',html:()=>chap(2,'world_map','“Masing-masing memegang satu bagian. Tidak ada yang melihat gajahnya utuh.”')},
 
 {id:'gajah',seq:2,title:'Orang buta dan gajah',steps:5,html:()=>`<div class="slide" style="justify-content:flex-start"><div class="kicker a">Sebuah kisah lama</div><div class="h3" style="margin-top:12px">${sp('Empat orang buta meraba seekor gajah…',150)}</div>
   <div class="ele a" style="--d:.4"><div class="float">${im('elephant',300)}</div></div>
@@ -3166,7 +3166,7 @@ const SL=[
   ${baRows([['“Tugas saya sudah selesai.”','“Hasil kerja saya bisa langsung dipakai bagian berikutnya?”'],['“Itu urusan bagian lain.”','“Apa yang bisa saya bantu supaya hasilnya beres?”'],['“Yang penting cepat.”','“Yang penting tepat, dan tidak merepotkan yang lain.”']])}</div>`},
 
 /* ===== III · SENJA — LIHAT JAUH ===== */
-{id:'chap3',seq:3,title:'Babak III · Ke Arah Cakrawala',html:()=>chap(3,'telescope','“Yang sibuk belum tentu sampai. Yang sampai biasanya tahu arah.”')},
+{id:'chap3',seq:3,title:'Babak III · Seribu Tahun Lagi',html:()=>chap(3,'telescope','“Aku mau hidup seribu tahun lagi.” — Chairil Anwar')},
 
 {id:'sibuk',seq:3,title:'Sibuk belum tentu maju',steps:2,html:()=>`<div class="slide"><div class="kicker a">Strategic Thinking</div><div class="h2" style="font-size:84px"><span class="w" style="--i:0">Sibuk</span> <span class="w" style="--i:1"><span class="gtext">belum tentu</span></span> <span class="w" style="--i:2">maju.</span></div>
   <div class="row" style="margin-top:10px"><div class="card tilt" data-s="1" style="flex:1"><div class="cd" style="letter-spacing:.2em;text-transform:uppercase;font-size:20px">Efisien</div><div class="h3" style="margin-top:12px">Mengerjakan <i>dengan</i> benar</div><div class="cd" style="margin-top:10px">Fokus pada cara: rapi, cepat, hemat.</div></div>
@@ -3200,7 +3200,7 @@ const SL=[
 {id:'quiz',seq:3,title:'Kuis: Sempit atau Luas?',mus:'game',game:1,html:()=>`<div class="slide" id="gq"></div>`,enter:el=>renderQuiz(el),live:el=>liveQuiz(el),next:()=>nextQuiz()},
 
 /* ===== IV · MALAM — MERENUNGI ===== */
-{id:'chap4',seq:4,title:'Babak IV · Badai dan Bintang Penunjuk',html:()=>chap(4,'crescent_moon','“Badai datang. Sekarang kemudi ada di tangan kita.”')},
+{id:'chap4',seq:4,title:'Babak IV · Arus Balik',html:()=>chap(4,'crescent_moon','“Badai datang. Sekarang kemudi ada di tangan kita.”')},
 
 {id:'kintro',seq:4,title:'Kapal Menuju Visi',mus:'game',steps:3,html:()=>`<div class="slide"><div class="kicker a">Game Utama</div><div class="h2" style="font-size:76px">${im('sailboat',96,'float')} <span class="w" style="--i:0">Kapal</span> <span class="w" style="--i:1">Menuju</span> <span class="w" style="--i:2"><span class="gtext">Visi</span></span></div>
   <div class="row" data-s="1">${G3.map(g=>`<div class="card" style="flex:1;padding:22px 28px;display:flex;align-items:center;gap:18px">${im(g[1],64)}<div><div class="ct" style="margin:0">${g[2]}</div><div class="cd">mulai dari 50</div></div></div>`).join('')}</div>
