@@ -2830,12 +2830,12 @@ const ROUNDS=[
   {t:'Riset desain kemasan yang lebih hemat bahan',d:{H:-10},l:{o:2,d:{H:15,K:5},m:'Desain baru hemat bahan dan tetap kokoh.'}},
   {t:'Perbaiki mesin yang selama ini sering bermasalah',d:{H:-5,K:10}}]},
  {t:'Warna Cetak Bergeser',s:'Satu batch 20.000 pcs sudah jadi. QC menemukan warnanya sedikit bergeser dari standar. Pelanggan belum tahu, dan kiriman dijadwalkan besok.',o:[
-  {t:'Kirim saja, selisihnya tipis dan belum tentu disadari',d:{H:10},l:{o:1,d:{P:-20,K:-5},m:'Pelanggan menyadari perbedaan warna saat produknya dipajang di toko.'}},
-  {t:'Cetak ulang semuanya, kiriman mundur',d:{K:15,H:-15}},
+  {t:'Kirim saja, selisihnya tipis dan belum tentu disadari',d:{H:10},l:{o:1,d:{P:-20,H:-10},m:'Pelanggan menyadari perbedaan warna saat produknya dipajang di toko, lalu mengajukan klaim.'}},
+  {t:'Cetak ulang semuanya, kiriman mundur',d:{K:10,P:5,H:-15}},
   {t:'Hubungi pelanggan, jelaskan apa adanya, tawarkan potongan harga',d:{P:10,H:-10}}]},
  {t:'Pesanan Mendesak',s:'Pelanggan besar minta kiriman dimajukan 3 hari. Di minggu yang sama, jadwal perawatan rutin mesin cetak sudah tiba.',o:[
-  {t:'Kejar pesanan, perawatan ditunda',d:{P:15},l:{o:1,d:{K:-15},m:'Mesin bermasalah di tengah produksi berikutnya.'}},
-  {t:'Perawatan dulu, pelanggan diminta menunggu',d:{K:10,P:-10}},
+  {t:'Kejar pesanan, perawatan ditunda',d:{P:15},l:{o:1,d:{K:-20},m:'Mesin bermasalah di tengah produksi berikutnya.'}},
+  {t:'Perawatan dulu, pelanggan diminta menunggu',d:{K:10,P:-5}},
   {t:'Lembur: perawatan malam hari, produksi siang hari',d:{K:5,P:5,H:-15}}]},
  {t:'Revisi Desain Keempat',s:'Pelanggan UMKM minta revisi desain untuk keempat kalinya, padahal cylinder cetak sudah dibuat. Biaya cylinder baru tidak kecil.',o:[
   {t:'Buatkan cylinder baru tanpa biaya demi menjaga hubungan',d:{P:15,H:-15}},
@@ -3345,15 +3345,15 @@ function kAct(){const k=S.kapal;return k.act&&k.act.length?k.act.filter(i=>i<S.t
 function tgrid(n){return`grid-template-columns:repeat(${n<=3?n:n<=6?3:4},1fr)`}
 function kMembers(ti){return Object.keys(S.players).filter(pid=>teamOf(pid)===ti).length}
 function kVoteCount(ti){return Object.entries(S.kapal.votes).filter(([pid])=>teamOf(pid)===ti).length}
-function kTally(ti){const c=[0,0,0];for(const pid in S.kapal.votes)if(teamOf(pid)===ti)c[S.kapal.votes[pid]]++;const m=kMembers(ti),n=c[0]+c[1]+c[2];return{c,m,n,kompak:m>0&&n===m&&c.some(x=>x===m)}}
+function kTally(ti){const c=[0,0,0];for(const pid in S.kapal.votes)if(teamOf(pid)===ti)c[S.kapal.votes[pid]]++;const m=kMembers(ti),n=c[0]+c[1]+c[2],few=n*2<m,beda=c.filter(x=>x>0).length>1;return{c,m,n,few,beda,kompak:n>0&&!few&&!beda}}
 function kResolve(){const k=S.kapal,R=ROUNDS[k.r];
   kAct().forEach(ti=>{const t=k.tm[ti];const T=kTally(ti),cnt=T.c;
-    const mx=Math.max(...cnt);let ch=mx>0?cnt.indexOf(mx):-1;const msgs=[];let d={};
+    const mx=Math.max(...cnt),tied=[0,1,2].filter(i=>mx>0&&cnt[i]===mx);let ch=tied.length?tied[Math.floor(Math.random()*tied.length)]:-1;const msgs=[];let d={};if(tied.length>1)msgs.push(`Suara seri, keputusan diundi: ${'ABC'[ch]}.`);
     if(ch<0){d={P:-5};msgs.push('Tim tidak mengambil keputusan.')}else{const o=R.o[ch];d={...o.d};if(o.l)t.pend.push({at:k.r+o.l.o,d:o.l.d,m:o.l.m})}
     for(const g in d)t[g]=clamp(t[g]+d[g],0,100);
     const late=[];t.pend=t.pend.filter(p=>{if(p.at===k.r){for(const g in p.d)t[g]=clamp(t[g]+p.d[g],0,100);late.push({m:p.m,d:p.d});return false}return true});
     const mn=Math.min(t.K,t.H,t.P),ol=mn<30;t.prev=t.pos;let mv=ol?0:mn/MOVE;const split=!T.kompak;
-    if(split){mv-=SPLIT_PEN;msgs.push(`Tim tidak kompak (${T.n}/${T.m} memilih, pilihan berbeda): kapal mundur ${SPLIT_PEN} langkah.`)}else t.kom=(t.kom||0)+1;
+    if(split){mv-=SPLIT_PEN;msgs.push(T.n===0?`Tidak ada yang memilih: kapal mundur ${SPLIT_PEN} langkah.`:T.beda?`Tidak kompak (pilihan awak berbeda): kapal mundur ${SPLIT_PEN} langkah.`:`Kurang dari separuh awak memilih (${T.n}/${T.m}): kapal mundur ${SPLIT_PEN} langkah.`)}else t.kom=(t.kom||0)+1;
     t.pos=clamp(t.pos+mv,0,100);
     t.last={ch,cnt,d,late,msgs,mv:Math.round(mv*10)/10,ol,split}})}
 function kEvent(r){const E=EVENTS[r];kAct().forEach(i=>{const t=S.kapal.tm[i];const x=E.fx(t);for(const g in x.d)t[g]=clamp(t[g]+x.d[g],0,100);t.ev=x;t.prev=t.pos})}
@@ -3380,7 +3380,7 @@ function renderKapal(el){kInit();const k=S.kapal,g=$('#gk',el)||el,R=ROUNDS[k.r]
     <div class="podium" style="margin-top:16px;max-width:none;gap:${rk.length>5?8:12}px">${rk.map((x,j)=>`<div class="prow ${j?'':'first'}" style="animation-delay:${(rk.length-j)*.3}s;padding:${rk.length>5?6:10}px 26px;font-size:26px"><span class="rk" style="font-size:32px">${j+1}</span><span class="nm" style="color:${tColor(x.i)}">${tName(x.i)}</span><span class="muted" style="font-size:17px;width:150px">kompak ${x.t.kom||0}/${ROUNDS.length}</span><span style="width:360px">${gaugeMini(x.t)}</span><span class="sc" style="width:100px;text-align:right">${Math.round(x.t.pos)}%</span></div>`).join('')}</div>`}}
 function kAnimate(g){setTimeout(()=>{$$('.ship',g).forEach(s=>{const t=S.kapal.tm[+s.dataset.i];s.style.left=(30+t.pos*12.1)+'px'})},400)}
 function liveKapal(el){const k=S.kapal;if(k.phase!=='q')return;const v=$('#kv',el);if(v)v.innerHTML=kAct().map(i=>{const T=kTally(i);return`<span style="color:${tColor(i)}">${tName(i).replace('Tim ','')} ${T.n}/${T.m}${T.kompak?' <b class="okc">✓ kompak</b>':''}</span>`}).join('');
-  const l=$('#klock',el);if(l)l.innerHTML=k.locked?'<b class="coral">Waktu habis, pilihan dikunci.</b> Tekan ▶ untuk melihat hasil.':'Satu kapal harus kompak: semua awak memilih jawaban yang sama. Kalau berbeda, kapal mundur 4 langkah.'}
+  const l=$('#klock',el);if(l)l.innerHTML=k.locked?'<b class="coral">Waktu habis, pilihan dikunci.</b> Tekan ▶ untuk melihat hasil.':'Satu kapal harus kompak: minimal separuh awak memilih, dan semua pilihan sama. Kalau berbeda, kapal mundur 4 langkah.'}
 function kNextRound(){const k=S.kapal;BG.storm=false;k.r++;k.phase='q';k.votes={};k.locked=false;k.start=Date.now();AU.sfx('chime')}
 function nextKapal(){const k=S.kapal;kInit();
   if(k.phase==='intro'){const a=k.tm.map((_,i)=>i).filter(i=>kMembers(i)>0);k.act=a.length?a:null;k.r=-1;kNextRound();return true}
@@ -3599,9 +3599,9 @@ function pview(st){const T=myTeam(),tc=T!=null?TEAMS[T]:['…','#9db0cc'];
   case'quiz_b':{const arr=Object.entries(st.sc||{}).sort((a,b)=>b[1]-a[1]);const i=arr.findIndex(x=>x[0]===PL.me.pid);return`<div class="res">${im('trophy',96,'float')}</div><div class="pt" style="text-align:center">Hasil Kuis</div><div class="pcard" style="text-align:center"><div class="ps">Peringkatmu</div><div style="font-size:40px;font-weight:800" class="gold">${i>=0?'#'+(i+1):'–'}</div><div class="ps">dari ${arr.length} peserta · ${i>=0?arr[i][1]:0} poin</div></div><div class="plist">${(st.top||[]).map((p,j)=>`<div><span>${j+1}. ${esc(p.n)}</span><b>${p.sc}</b></div>`).join('')}</div>`}
   case'acak':return st.done&&T!=null?`<div class="ticket" style="text-align:center"><div class="tk">Hasil undian</div><div style="margin:10px 0">${shipSVG(tc[1]).replace('<svg','<svg width="120" height="90"')}</div><div class="ps">Kamu awak kapal</div><div style="font-size:30px;font-weight:800;color:${tc[1]}">${tc[0]}</div><div class="cut"></div><div class="ps" style="margin-bottom:8px">Awak kapalmu</div><div class="crewp">${(st.crew[T]||[]).map(n=>`<span>${esc(n)}</span>`).join('')}</div><div class="ps" style="margin-top:12px;font-size:13px">Cari teman sekapalmu dan duduk berdekatan.</div></div>`:`<div class="res">${im('sailboat',100,'float')}</div><div class="pt" style="text-align:center">Sebentar lagi kapalmu diundi…</div><div class="ps" style="text-align:center">Lihat layar besar.</div>`;
   case'kapal_i':return`<div class="res">${im('sailboat',100,'float')}</div><div class="pt" style="text-align:center">Kapal Menuju Visi</div>${T!=null?`<div class="pcard" style="text-align:center"><div class="ps">Kamu awak kapal</div><div style="font-size:26px;font-weight:800;color:${tc[1]}">${tc[0]}</div></div>`:''}<div class="ps" style="text-align:center">Diskusikan bersama awak kapalmu. Semua awak harus memilih jawaban yang sama. Kalau berbeda, kapal mundur 4 langkah.</div>`;
-  case'kapal_q':{const s=PL.sel['k'+st.r];const t=st.tm[T];const tv=(st.tv||[])[T]||[0,0,0,0],n=tv[0]+tv[1]+tv[2],kom=tv[3]>0&&n===tv[3]&&[tv[0],tv[1],tv[2]].some(x=>x===tv[3]);return`<div class="pk" style="color:${tc[1]}">⛵ ${tc[0]} · Ronde ${st.r+1}/${st.n}</div>${st.locked?'':`<div class="ps" style="margin-top:6px"><span id="ptime"></span></div><div class="pbar" id="pbar"><i></i></div>`}
+  case'kapal_q':{const s=PL.sel['k'+st.r];const t=st.tm[T];const tv=(st.tv||[])[T]||[0,0,0,0],n=tv[0]+tv[1]+tv[2],kom=n>0&&n*2>=tv[3]&&[tv[0],tv[1],tv[2]].filter(x=>x>0).length===1;return`<div class="pk" style="color:${tc[1]}">⛵ ${tc[0]} · Ronde ${st.r+1}/${st.n}</div>${st.locked?'':`<div class="ps" style="margin-top:6px"><span id="ptime"></span></div><div class="pbar" id="pbar"><i></i></div>`}
     <div class="pt" style="font-size:21px;margin-top:4px">${esc(st.rs)}</div>${st.ro.map((o,i)=>`<button class="pbtn ${s===i?'sel':''}" data-v="${i}" ${st.locked?'disabled':''}><span class="lt">${'ABC'[i]}</span><span style="flex:1">${esc(o)}</span><b class="tvn">${tv[i]||''}</b></button>`).join('')}
-    <div class="pcard" style="text-align:center;${kom?'border-color:var(--green)':''}">${kom?'<b class="ok">✓ Kapalmu kompak!</b>':`<b class="gold">Kapalmu: ${n}/${tv[3]} sudah memilih</b><div class="ps" style="font-size:13px;margin-top:4px">Samakan pilihan. Kalau berbeda, kapal mundur 4 langkah.</div>`}</div>
+    <div class="pcard" style="text-align:center;${kom?'border-color:var(--green)':''}">${kom?'<b class="ok">✓ Kapalmu kompak!</b>':`<b class="gold">Kapalmu: ${n}/${tv[3]} sudah memilih</b><div class="ps" style="font-size:13px;margin-top:4px">Minimal separuh awak memilih dan semua pilihan sama. Kalau berbeda, kapal mundur 4 langkah.</div>`}</div>
     <div class="ps" style="text-align:center">${st.locked?'🔒 Waktu habis, lihat hasilnya di layar.':s!=null?'✓ Terkirim, masih bisa diganti.':'Diskusikan dengan awak kapal, lalu pilih.'}</div>${t?`<div class="pcard">${pgauge(t)}</div>`:''}`}
   case'kapal_r':{const t=st.tm[T];if(!t)return'';const L=t.last||{};return`<div class="pk" style="color:${tc[1]}">⛵ ${tc[0]} · Hasil Ronde ${st.r+1}</div><div class="pt" style="font-size:22px">${L.ch>=0?'Kapal memilih <b class="gold">'+'ABC'[L.ch]+'</b>: '+esc(st.ro[L.ch]):'Kapal tidak memilih'}</div>
     <div class="pcard">${pd(L.d)}${(L.late||[]).map(x=>`<div class="ps" style="margin-top:10px;color:var(--gold2)">⏳ ${esc(x.m)}<br>${pd(x.d)}</div>`).join('')}${L.split?`<div class="ps no" style="margin-top:10px">Tidak kompak: kapal mundur 4 langkah.</div>`:`<div class="ps ok" style="margin-top:10px">✓ Kompak</div>`}</div><div class="pcard">${pgauge(t)}<div class="ps" style="margin-top:10px">${L.ol?'<b class="no">Kapal oleng!</b> Ada indikator di bawah 30, kapal tidak bergerak.':'Perubahan posisi <b>'+(L.mv>=0?'+':'')+L.mv+'</b> · posisi '+t.pos+'%'}</div></div>`}
