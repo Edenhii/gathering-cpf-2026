@@ -3096,7 +3096,7 @@ const teamOf=pid=>{const p=S.players[pid];return p&&p.t!=null&&p.t<S.teams?p.t:-
 const shipSVG=(col)=>`<svg viewBox="0 0 80 60"><path d="M6 40 L74 40 L63 55 L17 55 Z" fill="#14253f" stroke="rgba(255,255,255,.7)" stroke-width="1.5"/><line x1="40" y1="5" x2="40" y2="41" stroke="#e8eefc" stroke-width="2.2"/><path d="M42.5 7 L68 37 L42.5 37 Z" fill="${col}"/><path d="M37.5 12 L16 37 L37.5 37 Z" fill="${col}" opacity=".65"/><path d="M40 5 L50 8 L40 11Z" fill="#e9b949"/></svg>`;
 
 /* ---- slide helpers ---- */
-const SEQN=[null,['I','Fajar','Layar Terkembang','Penyituasian','Setup','00:00','Layar'],['II','Siang','Gajah di Pelupuk Mata','Pemunculan konflik','Complicating action','00:15','Gajah'],['III','Senja','Seribu Tahun Lagi','Peningkatan konflik','Development','00:30','Seribu Tahun'],['IV','Malam','Arus Balik','Klimaks &amp; penyelesaian','Climax &amp; epilogue','00:45','Arus Balik']];
+const SEQN=[null,['I','Fajar','Layar Terkembang','Penyituasian','Setup','00:00','Layar'],['II','Siang','Gajah di Pelupuk Mata','Pemunculan konflik','Complicating action','00:15','Gajah'],['III','Senja','Pelabuhan yang Dituju','Peningkatan konflik','Development','00:30','Pelabuhan'],['IV','Malam','Arus Balik','Klimaks &amp; penyelesaian','Climax &amp; epilogue','00:45','Arus Balik']];
 const MUS=[null,'dawn','day','dusk','night'];
 const sp=(t,b=300)=>t.split(' ').map((w,i)=>`<span class="w" style="--i:${i};--b:${b}ms">${w}</span>`).join(' ');
 const SRC=t=>`<div class="src">${t}</div>`;
@@ -3121,6 +3121,7 @@ const REFS=[
  'Nisbett, R. E., Peng, K., Choi, I., &amp; Norenzayan, A. (2001). Culture and systems of thought: Holistic versus analytic cognition. <i>Psychological Review, 108</i>(2), 291–310.',
  'Roediger, H. L., &amp; Karpicke, J. D. (2006). Test-enhanced learning. <i>Psychological Science, 17</i>(3), 249–255.',
  'Rolfe, G., Freshwater, D., &amp; Jasper, M. (2001). <i>Critical Reflection for Nursing and the Helping Professions</i>. Palgrave.',
+ 'Seneca, L. A. (±65 M). <i>Epistulae Morales ad Lucilium</i>, surat 71.',
  'Senge, P. M. (1990). <i>The Fifth Discipline</i>. Doubleday.',
  'Sterman, J. D. (1989). Modeling managerial behavior: Misperceptions of feedback in a dynamic decision making experiment. <i>Management Science, 35</i>(3), 321–339.',
  'Thompson, K. (1999). <i>Storytelling in the New Hollywood: Understanding Classical Narrative Technique</i>. Harvard University Press.',
@@ -3153,10 +3154,10 @@ const SL=[
    ch.dataset.n=ps.length;while(ch.children.length>40)ch.removeChild(ch.firstChild);}},
 
 {id:'peta',seq:1,title:'Satu jam, empat babak',steps:4,html:()=>{const G=['linear-gradient(180deg,#191a46,#6a4588 55%,#f3a27c)','linear-gradient(180deg,#07304f,#13658f 55%,#5fb2cc)','linear-gradient(180deg,#1e1035,#772f5d 55%,#f27c46)','linear-gradient(180deg,#02040d,#081230 55%,#17285a)'],I=['sunrise','world_map','telescope','crescent_moon'],
-  T=['Sebelum berangkat, kita pastikan dulu ke mana kapal ini menuju.','Yang besar sering tak terlihat justru karena terlalu dekat.','Chairil ingin hidup seribu tahun lagi. Kita cukup belajar melihat setahun ke depan.','Delapan ronde, tiga badai, lalu janji kecil untuk tahun depan.'];
+  T=['Sebelum berangkat, kita pastikan dulu ke mana kapal ini menuju.','Yang besar sering tak terlihat justru karena terlalu dekat.','Sibuk mendayung tidak ada artinya kalau tujuannya belum jelas.','Delapan ronde, tiga badai, lalu janji kecil untuk tahun depan.'];
   return`<div class="slide" style="padding-top:56px"><div class="kicker a">Susunan sesi hari ini</div><div class="h2" style="margin-bottom:10px">${sp('Satu jam, empat babak',150)}</div>
   <div class="strip a" style="--d:.8">${[1,2,3,4].map(i=>{const q=SEQN[i];return`<div class="frame" data-s="${i}" style="background:${G[i-1]}"><span class="ftc">${q[5]}</span><div class="fic">${im(I[i-1],70)}</div><div class="fb"><div class="fk">Babak ${q[0]} · ${q[1]}</div><div class="ft">${q[2]}</div><div class="fd">${T[i-1]}</div></div></div>`}).join('')}</div>
-  ${SRC('Struktur empat babak: Thompson (1999). Judul babak meminjam <i>Layar Terkembang</i> (Sutan Takdir Alisjahbana, 1936), peribahasa “gajah di pelupuk mata”, sajak “Aku” (Chairil Anwar, 1943), dan <i>Arus Balik</i> (Pramoedya Ananta Toer, 1995).')}</div>`}},
+  ${SRC('Struktur empat babak: Thompson (1999). Judul babak meminjam <i>Layar Terkembang</i> (Sutan Takdir Alisjahbana, 1936), peribahasa “gajah di pelupuk mata”, surat Seneca kepada Lucilius (no. 71), dan <i>Arus Balik</i> (Pramoedya Ananta Toer, 1995).')}</div>`}},
 
 {id:'chap1',seq:1,title:'Babak I · Layar Terkembang',html:()=>chap(1,'sunrise','“Sekali layar terkembang, surut kita berpantang.” — peribahasa Melayu')},
 
@@ -3211,19 +3212,19 @@ const SL=[
   ${baRows([['“Tugas saya sudah selesai.”','“Hasil kerja saya bisa langsung dipakai bagian berikutnya?”'],['“Itu urusan bagian lain.”','“Apa yang bisa saya bantu supaya hasilnya beres?”'],['“Yang penting cepat.”','“Yang penting tepat, dan tidak merepotkan yang lain.”']])}</div>`},
 
 /* ===== III · SENJA — LIHAT JAUH ===== */
-{id:'chap3',seq:3,title:'Babak III · Seribu Tahun Lagi',html:()=>chap(3,'telescope','“Aku mau hidup seribu tahun lagi.” — Chairil Anwar')},
+{id:'chap3',seq:3,title:'Babak III · Pelabuhan yang Dituju',html:()=>chap(3,'telescope','“Bagi yang tak tahu pelabuhan mana yang dituju, tak ada angin yang menguntungkan.”')},
 
-{id:'sibuk',seq:3,title:'Sibuk belum tentu maju',steps:2,html:()=>`<div class="slide"><div class="kicker a">Strategic Thinking</div><div class="h2" style="font-size:84px"><span class="w" style="--i:0">Sibuk</span> <span class="w" style="--i:1"><span class="gtext">belum tentu</span></span> <span class="w" style="--i:2">maju.</span></div>
-  <div class="row" style="margin-top:10px"><div class="card tilt" data-s="1" style="flex:1"><div class="cd" style="letter-spacing:.2em;text-transform:uppercase;font-size:20px">Efisien</div><div class="h3" style="margin-top:12px">Mengerjakan <i>dengan</i> benar</div><div class="cd" style="margin-top:10px">Fokus pada cara: rapi, cepat, hemat.</div></div>
-  <div class="card tilt" data-s="1" style="flex:1;border-color:rgba(255,200,120,.55)"><div class="cd" style="letter-spacing:.2em;text-transform:uppercase;font-size:20px;color:var(--gold)">Efektif</div><div class="h3" style="margin-top:12px">Mengerjakan <span class="gold">hal yang</span> benar</div><div class="cd" style="margin-top:10px">Fokus pada arah: apakah ini membawa kita ke tujuan?</div></div></div>
+{id:'sibuk',seq:3,title:'Sibuk belum tentu maju',steps:2,html:()=>`<div class="slide"><div class="kicker a">Strategic Thinking · Lihat Jauh</div><div class="h2" style="font-size:80px"><span class="w" style="--i:0">Sibuk</span> <span class="w" style="--i:1">mendayung</span> <span class="w" style="--i:2"><span class="gtext">belum tentu</span></span> <span class="w" style="--i:3">sampai.</span></div>
+  <div class="row" style="margin-top:10px"><div class="card tilt" data-s="1" style="flex:1"><div class="cd" style="letter-spacing:.2em;text-transform:uppercase;font-size:20px">Efisien</div><div class="h3" style="margin-top:12px">Mengerjakan <i>dengan</i> benar</div><div class="cd" style="margin-top:10px">Mendayung dengan cara yang benar: rapi, cepat, hemat.</div></div>
+  <div class="card tilt" data-s="1" style="flex:1;border-color:rgba(255,200,120,.55)"><div class="cd" style="letter-spacing:.2em;text-transform:uppercase;font-size:20px;color:var(--gold)">Efektif</div><div class="h3" style="margin-top:12px">Mengerjakan <span class="gold">hal yang</span> benar</div><div class="cd" style="margin-top:10px">Mendayung ke arah yang benar: apakah ini membawa kita ke pelabuhan yang dituju?</div></div></div>
   <div class="lead" data-s="2" style="margin-top:34px;font-size:28px">Dua-duanya penting. Tapi kerja cepat <span class="gold">tidak ada gunanya kalau hasilnya harus diulang</span>.</div>
   ${SRC('Pembedaan efisien dan efektif: Peter F. Drucker, <i>The Effective Executive</i> (1967).')}</div>`},
 
-{id:'ciri',seq:3,title:'Tiga ciri pemikir strategis',steps:3,html:()=>`<div class="slide"><div class="kicker a">Strategic Thinking</div><div class="h2">${sp('Tiga ciri pemikir strategis',150)}</div>
-  <div class="grid3">${[['world_map','Perspektif sistem','Memahami bagaimana setiap bagian saling memengaruhi, dari awal sampai akhir.'],['bullseye','Fokus pada tujuan','Tidak gampang teralihkan. Setiap langkah diarahkan ke tujuan bersama.'],['hourglass_not_done','Berpikir lintas waktu','Menghubungkan pelajaran masa lalu, kondisi hari ini, dan arah ke depan.']].map((m,i)=>`<div class="card tilt" data-s="${i+1}" style="min-height:360px"><span class="ico">${im(m[0],90,'float')}</span><div class="ct">${m[1]}</div><div class="cd">${m[2]}</div></div>`).join('')}</div>
+{id:'ciri',seq:3,title:'Tiga ciri pemikir strategis',steps:3,html:()=>`<div class="slide"><div class="kicker a">Strategic Thinking · cara nakhoda berpikir</div><div class="h2">${sp('Tiga ciri pemikir strategis',150)}</div>
+  <div class="grid3">${[['world_map','Membaca peta','<b>Perspektif sistem.</b> Paham bagaimana setiap bagian kapal saling memengaruhi, dari awal sampai akhir.'],['bullseye','Tahu pelabuhannya','<b>Fokus pada tujuan.</b> Tidak gampang belok karena angin sesaat. Setiap langkah diarahkan ke tujuan bersama.'],['hourglass_not_done','Membaca cuaca','<b>Berpikir lintas waktu.</b> Belajar dari pelayaran kemarin, membaca kondisi hari ini, bersiap untuk besok.']].map((m,i)=>`<div class="card tilt" data-s="${i+1}" style="min-height:360px"><span class="ico">${im(m[0],90,'float')}</span><div class="ct">${m[1]}</div><div class="cd">${m[2]}</div></div>`).join('')}</div>
   ${SRC('Diadaptasi dari 3 dari 5 elemen strategic thinking menurut Liedtka (1998), <i>Long Range Planning</i>.')}</div>`},
 
-{id:'tanya',seq:3,title:'3 Pertanyaan Strategis',steps:3,html:()=>`<div class="slide"><div class="kicker a">Alat sederhana · cukup 10 detik sebelum memutuskan</div><div class="h2">${sp('3 Pertanyaan Strategis',150)}</div>
+{id:'tanya',seq:3,title:'3 Pertanyaan Strategis',steps:3,html:()=>`<div class="slide"><div class="kicker a">Alat pertama · kompas saku, cukup 10 detik sebelum memutuskan</div><div class="h2">${sp('3 Pertanyaan Strategis',150)}</div>
   <div class="qlist">${[['bullseye','Apakah ini mendekatkan kita ke tujuan?'],['puzzle_piece','Apa dampaknya ke bagian lain?'],['hourglass_not_done','Apa dampaknya 6 bulan lagi?']].map((q,i)=>`<div class="qi" data-s="${i+1}"><div class="n">${i+1}</div>${im(q[0],70)}<div class="tx">${q[1]}</div></div>`).join('')}</div>
   ${SRC('Disarikan dari elemen Liedtka (1998): fokus tujuan · perspektif sistem · berpikir lintas waktu.')}</div>`},
 
@@ -3240,7 +3241,7 @@ const SL=[
 
 {id:'eq',seq:3,title:'Lihat Lebar + Lihat Jauh',steps:2,html:()=>`<div class="slide" style="align-items:center;text-align:center"><div class="kicker a">Jika digabungkan</div>
   <div class="eq" style="margin:50px 0" data-s="1"><div class="card tilt">${im('world_map',90,'float')}<div class="h3">Lihat Lebar</div><div class="cd">Holistic</div></div><div class="op">+</div><div class="card tilt">${im('telescope',90,'float')}<div class="h3">Lihat Jauh</div><div class="cd">Strategic</div></div><div class="op">=</div><div class="card tilt glow">${im('compass',90,'float')}<div class="h3 gtext">Keputusan yang Tepat</div></div></div>
-  <div class="lead" data-s="2" style="font-size:28px;max-width:1250px">Lebar tanpa jauh: paham semuanya, tapi tak tahu arah.<br>Jauh tanpa lebar: tahu arah, tapi menabrak sana-sini.</div></div>`},
+  <div class="lead" data-s="2" style="font-size:28px;max-width:1250px">Lebar tanpa jauh: kenal seluruh kapal, tapi tak tahu pelabuhannya.<br>Jauh tanpa lebar: tahu pelabuhannya, tapi menabrak karang di jalan.</div></div>`},
 
 {id:'quiz',seq:3,title:'Kuis: Sempit atau Luas?',mus:'game',game:1,html:()=>`<div class="slide" id="gq"></div>`,enter:el=>renderQuiz(el),live:el=>liveQuiz(el),next:()=>nextQuiz()},
 
