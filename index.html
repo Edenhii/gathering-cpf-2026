@@ -399,6 +399,17 @@ body.pl #grain{opacity:.035}
 .mxtag{position:absolute;top:14px;right:18px;font-size:15px;padding:4px 12px;border-radius:99px;background:var(--gold);color:#1b1220;font-weight:800}
 .mxb{height:12px;border-radius:9px;background:rgba(255,255,255,.08);margin-top:14px;overflow:hidden}.mxb i{display:block;height:100%;width:0;background:var(--c);transition:width .6s}
 .mxn{position:absolute;top:16px;right:22px;font-size:40px;font-weight:800;color:var(--c)}
+body.editing [contenteditable=true]{outline:2px dashed rgba(255,190,110,.55);outline-offset:8px;border-radius:6px;cursor:text}
+body.editing [contenteditable=true]:hover{outline-color:rgba(255,190,110,.9)}
+body.editing [contenteditable=true]:focus{outline:2px solid var(--gold);background:rgba(255,190,110,.06)}
+body.editing [data-s]{opacity:1!important;transform:none!important;visibility:visible!important;filter:none!important}
+body.editing .w{opacity:1!important;transform:none!important;filter:none!important}
+#tkbar{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:60;display:flex;gap:12px;align-items:center;padding:8px 10px 8px 18px;border-radius:999px;background:rgba(10,16,32,.92);border:1px solid var(--gold);font-size:15px;box-shadow:0 8px 30px rgba(0,0,0,.4)}
+#tkbar button{border:1px solid var(--line);background:rgba(255,255,255,.08);color:inherit;border-radius:999px;padding:6px 14px;font:inherit;font-size:14px;cursor:pointer}
+#tkbar #tkDone{background:var(--gold);color:#1b1220;font-weight:700;border:none}
+#tkpin{position:fixed;top:0;right:0;bottom:0;left:0;z-index:70;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55)}
+#tkpin .tkbox{width:360px;padding:24px;border-radius:20px;background:#0d1530;border:1px solid var(--line)}
+#tkpin input{width:100%;font-size:28px;letter-spacing:.4em;text-align:center;padding:10px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:#fff}
 </style>
 </head>
 <body>
@@ -413,7 +424,7 @@ body.pl #grain{opacity:.035}
     <button id="cPrev" title="Sebelumnya (←)">◀</button>
     <span class="cnt" id="cCnt">1 / 1</span>
     <button id="cNext" title="Berikutnya (→ / Spasi)">▶</button>
-    <button id="cMus" title="Musik on/off (M)">🎵</button><input type="range" class="volr" id="cVol" min="0" max="100" title="Volume musik (− / +)">
+    <button id="cMus" title="Musik on/off (M)">🎵</button><button id="cEdit" title="Edit teks slide (E)">✏️</button><input type="range" class="volr" id="cVol" min="0" max="100" title="Volume musik (− / +)">
     <button id="cFull" title="Layar penuh (F)">⛶</button>
     <button id="cSet" title="Pengaturan">⚙</button>
   </div>
@@ -3031,6 +3042,40 @@ function renderTracks(){const h=Object.keys(TRACKS).map(k=>`<div class="trk"><b 
 let vtT;function showVol(){const t=$('#vtoast');if(!t)return;t.textContent='Volume musik '+Math.round(AU.vol*100)+'%'+(AU.muted?' (mute)':'');t.classList.add('show');clearTimeout(vtT);vtT=setTimeout(()=>t.classList.remove('show'),1200);$$('.volr').forEach(r=>r.value=Math.round(AU.vol*100))}
 function setVolume(v){AU.setVol(clamp(v,0,1));try{localStorage.setItem('cpf-vol',AU.vol)}catch(e){}showVol()}
 
+
+/* ---- EDIT TEKS LANGSUNG ---- */
+const TK={map:{},on:false,pin:'',db:null};
+try{TK.map=JSON.parse(localStorage.getItem('cpf-teks')||'{}')}catch(e){}
+try{TK.pin=localStorage.getItem('cpf-teks-pin')||''}catch(e){}
+const TK_SKIP=new Set(['join','poll']),TK_INL=new Set(['B','I','SPAN','BR','EM','STRONG','SMALL','SUP','SUB']);
+function tkDB(){if(TK.db===null)TK.db=(!LOCAL&&window.supabase)?supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:false,autoRefreshToken:false}}):false;return TK.db}
+function tkBlocks(root){const out=[];const walk=el=>{for(const c of el.children){if(c.classList.contains('pageno')||c.classList.contains('lb'))continue;if(!c.textContent.trim())continue;
+  if(!c.querySelector('img,svg,canvas,input,button')&&[...c.querySelectorAll('*')].every(x=>TK_INL.has(x.tagName)))out.push(c);else walk(c)}};walk(root);return out}
+function tkOk(sl){return sl&&!sl.game&&!TK_SKIP.has(sl.id)}
+function tkApply(el,sl){if(!tkOk(sl)){if(TK.on)tkArm(el,sl);return}tkBlocks(el).forEach((b,i)=>{const k=sl.id+'#'+i;b.dataset.tk=k;b.dataset.orig=b.innerHTML;if(TK.map[k]!=null)b.innerHTML=TK.map[k]});if(TK.on)tkArm(el,sl)}
+function tkCache(){try{localStorage.setItem('cpf-teks',JSON.stringify(TK.map))}catch(e){}}
+async function tkLoad(){const db=tkDB();if(!db)return;try{const{data,error}=await db.from('teks_slide').select('k,v');if(error||!data)return;const m={};data.forEach(r=>m[r.k]=r.v);TK.map=m;tkCache();if(curEl&&!TK.on)render()}catch(e){}}
+async function tkSave(k,v){if(v==null)delete TK.map[k];else TK.map[k]=v;tkCache();const db=tkDB();if(!db){tkToast('Tersimpan di laptop ini (mode lokal)');return true}
+  try{const{data,error}=await db.rpc('simpan_teks',{p_pin:TK.pin,p_k:k,p_v:v});if(error||data!==true)throw 0;tkToast('Tersimpan online ✓');return true}catch(e){tkToast('Gagal menyimpan online. Cek internet, lalu coba lagi.',true);return false}}
+let tkT;function tkToast(m,bad){const t=$('#vtoast');if(!t)return;t.textContent=m;t.style.color=bad?'var(--coral)':'';t.classList.add('show');clearTimeout(tkT);tkT=setTimeout(()=>{t.classList.remove('show');t.style.color=''},2200)}
+function tkArm(el,sl){if(!tkOk(sl)){tkBar('Slide ini berisi permainan/data langsung, tulisannya tidak bisa diedit di sini.');return}tkBar();
+  $$('[data-tk]',el).forEach(b=>{b.contentEditable='true';b.spellcheck=false;b.onfocus=()=>{b.dataset.before=b.innerHTML};
+    b.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();b.blur()}if(e.key==='Escape'){e.preventDefault();b.innerHTML=b.dataset.before;b.blur()}};
+    b.onpaste=e=>{e.preventDefault();const t=(e.clipboardData||window.clipboardData).getData('text');document.execCommand('insertText',false,t.replace(/\s+/g,' '))};
+    b.onblur=()=>{const h=b.innerHTML.replace(/&nbsp;/g,' ').trim();if(h===b.dataset.before)return;if(!b.textContent.trim()){b.innerHTML=b.dataset.orig;tkSave(b.dataset.tk,null);return}tkSave(b.dataset.tk,h===b.dataset.orig?null:h)}})}
+function tkDisarm(){$$('[data-tk]').forEach(b=>{b.removeAttribute('contenteditable');b.onblur=b.onkeydown=b.onpaste=b.onfocus=null})}
+function tkBar(note){let b=$('#tkbar');if(!TK.on){if(b)b.remove();return}if(!b){b=document.createElement('div');b.id='tkbar';document.body.appendChild(b)}
+  b.innerHTML=`<span>✏️ <b>Mode edit</b> · ${note||'klik tulisan untuk mengubah, Enter untuk simpan'}</span>${note?'':'<button id="tkReset">Kembalikan teks asli slide ini</button>'}<button id="tkDone">Selesai</button>`;
+  $('#tkDone').onclick=tkToggle;const r=$('#tkReset');if(r)r.onclick=async()=>{const ks=$$('[data-tk]',curEl).map(x=>x.dataset.tk).filter(k=>TK.map[k]!=null);for(const k of ks)await tkSave(k,null);render()}}
+async function tkPinOk(p){const db=tkDB();if(!db)return true;try{const{data,error}=await db.rpc('simpan_teks',{p_pin:p,p_k:'__cek',p_v:null});return !error&&data===true}catch(e){return false}}
+function tkAskPin(){return new Promise(res=>{const o=document.createElement('div');o.id='tkpin';o.innerHTML=`<div class="tkbox"><b>Mode edit teks</b><div class="small" style="margin:6px 0 14px">Masukkan PIN edit (6 angka).</div><input id="tkp" inputmode="numeric" maxlength="6" placeholder="••••••"><div class="small" id="tkm" style="min-height:20px;margin-top:8px;color:var(--coral)"></div><div style="display:flex;gap:10px;justify-content:flex-end;margin-top:6px"><button class="btn ghost" id="tkc">Batal</button><button class="btn" id="tko">Masuk</button></div></div>`;document.body.appendChild(o);
+  const i=$('#tkp'),done=v=>{o.remove();res(v)};i.focus();$('#tkc').onclick=()=>done(false);
+  const go=async()=>{$('#tkm').textContent='Memeriksa…';if(await tkPinOk(i.value.trim())){TK.pin=i.value.trim();try{localStorage.setItem('cpf-teks-pin',TK.pin)}catch(e){}done(true)}else $('#tkm').textContent='PIN salah atau tidak ada internet.'};
+  $('#tko').onclick=go;i.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')go();if(e.key==='Escape')done(false)}})}
+async function tkToggle(){if(TK.on){TK.on=false;document.activeElement&&document.activeElement.blur&&document.activeElement.blur();tkDisarm();document.body.classList.remove('editing');tkBar();return}
+  if(tkDB()&&!(TK.pin&&await tkPinOk(TK.pin))){if(!await tkAskPin())return}
+  TK.on=true;document.body.classList.add('editing');tkArm(curEl,SL[S.slide])}
+
 /* ================= HOST ================= */
 let S, TR;
 const HKEY='cpf-gathering-host-v1';
@@ -3436,7 +3481,7 @@ function render(dir){const st=$('#stage'),sl=SL[S.slide];
   if(curEl){const o=curEl;o.classList.remove('enter');o.classList.add('leave');setTimeout(()=>o.remove(),650)}
   const tmp=document.createElement('div');tmp.innerHTML=sl.html();const el=tmp.firstElementChild;el.classList.add('enter','t'+(sl.seq||1));clearInterval(slideIv);
   el.insertAdjacentHTML('beforeend',`<div class="pageno">${String(S.slide+1).padStart(2,'0')} / ${SL.length}</div>`);
-  st.appendChild(el);curEl=el;if(sl.enter)sl.enter(el);applySteps();if(sl.live)sl.live(el);
+  st.appendChild(el);curEl=el;tkApply(el,sl);if(sl.enter)sl.enter(el);applySteps();if(sl.live)sl.live(el);
   $('#cCnt').textContent=(S.slide+1)+' / '+SL.length;BG.storm=sl.id==='kapal'&&S.kapal.phase==='event';setSeqUI(sl);AU.cue(sl)}
 function rerenderGame(){const sl=SL[S.slide];if(sl.enter&&curEl){sl.enter(curEl)}}
 function go(i){i=clamp(i,0,SL.length-1);if(i===S.slide)return;S.slide=i;S.step=0;AU.sfx('whoosh');render();save();publish(true)}
@@ -3482,14 +3527,15 @@ function host(){try{const v=parseFloat(localStorage.getItem('cpf-vol'));if(v>=0&
   render();
   crInit();
   $('#go').onclick=()=>{AU.init();$('#start').remove();if(!document.fullscreenElement)fsToggle()};
-  addEventListener('keydown',e=>{if($('#start')&&e.key!=='Enter')return;if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+  addEventListener('keydown',e=>{if($('#start')&&e.key!=='Enter')return;if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT'||e.target.isContentEditable||$('#tkpin'))return;
     const k=e.key;if(['ArrowRight','PageDown',' ','Enter','ArrowDown'].includes(k)){e.preventDefault();if($('#start')){$('#go').click();return}next()}
     else if(['ArrowLeft','PageUp','ArrowUp','Backspace'].includes(k)){e.preventDefault();prev()}
     else if(k==='f'||k==='F'){fsToggle()}
     else if(k==='m'||k==='M'){AU.toggle();showVol()}
+    else if(k==='e'||k==='E'){tkToggle()}
     else if(k==='-'||k==='_'){setVolume(AU.vol-.05)}else if(k==='='||k==='+'){setVolume(AU.vol+.05)}});
   let hideT;addEventListener('mousemove',()=>{$('#ctrl').classList.add('show');clearTimeout(hideT);hideT=setTimeout(()=>$('#ctrl').classList.remove('show'),2500)});
-  $('#cPrev').onclick=prev;$('#cNext').onclick=next;$('#cMus').onclick=()=>{AU.init();$('#cMus').style.opacity=AU.toggle()?1:.4};
+  $('#cPrev').onclick=prev;$('#cNext').onclick=next;$('#cMus').onclick=()=>{AU.init();$('#cMus').style.opacity=AU.toggle()?1:.4};$('#cEdit').onclick=tkToggle;tkLoad();
   $('#cFull').onclick=fsToggle;
   const ts=$('#sTeams');for(let i=2;i<=8;i++)ts.insertAdjacentHTML('beforeend',`<option value="${i}">${i} tim</option>`);
   $('#cSet').onclick=()=>{$('#settings').classList.toggle('hidden');ts.value=S.teams;$('#sRoom').textContent=S.room;$('#sLink').textContent=joinURL();$('#sVol').value=Math.round(AU.vol*100)};
