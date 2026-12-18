@@ -475,7 +475,7 @@ body.editing .w{opacity:1!important;transform:none!important;filter:none!importa
       <li>Scan QR di atas dengan HP sendiri <i>atau</i> klik <b>Uji sebagai peserta</b>. Kalau baris "Uji HP peserta" berubah hijau, koneksi aman.</li>
       <li>Klik <b>Mulai Presentasi</b>. Peserta bergabung saat slide 2 (QR besar) tampil.</li>
     </ol>
-    <div class="crbtns"><button class="btn" id="go">▶&nbsp; Mulai Presentasi</button><button class="btn ghost" id="crFresh">Mulai dari slide 1</button><button class="btn ghost" id="crNew">Ruang baru (hapus data latihan)</button></div>
+    <div class="crbtns"><button class="btn" id="go">▶&nbsp; Mulai Presentasi</button><button class="btn ghost" id="crFresh">Mulai dari slide 1 (reset game)</button><button class="btn ghost" id="crNew">Ruang baru (hapus data latihan)</button></div>
     <div class="crsmall">→ / Spasi / clicker: lanjut · ←: kembali · F: layar penuh · M: musik on/off · ⚙ di bawah layar: pengaturan</div>
   </div></div>
 </div>
@@ -2805,6 +2805,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const rid=n=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<n;i++)s+=A[Math.floor(Math.random()*A.length)];return s};
 const TEAMS=[['Samudra','#3fc1c9'],['Cakrawala','#e9b949'],['Nusantara','#ff7a59'],['Bahari','#8f7cff'],['Mutiara','#5ad17a'],['Rajawali','#ff5c8a'],['Bintang','#59a5ff'],['Pelita','#e8e8e8']];
 const G3=[['K','glowing_star','Kualitas'],['H','money_bag','Harga Terjangkau'],['Q','package','Jumlah Pesanan'],['C','delivery_truck','Kecepatan Kirim'],['L','shield','Layanan & Garansi']];
+const GDEF={K:'Warna konsisten, kemasan kuat',H:'Biaya kita efisien, harga tetap bersaing',Q:'Sanggup melayani pesanan kecil',C:'Tepat waktu & bisa diandalkan',L:'After-sales, komplain, garansi'};
 const GK=G3.map(g=>g[0]),gmin=t=>Math.min(...GK.map(k=>t[k]));
 const im=(k,s,c='')=>`<img class="e3d ${c}" src="${(window.IMG||{})[k]||''}" style="width:${s}px;height:${s}px" alt="">`;
 
@@ -2845,11 +2846,11 @@ const ROUNDS=[
   {t:'Lembur: perawatan malam hari, produksi siang hari',d:{K:5,C:5,H:-15}}]},
  {t:'Revisi Desain Keempat',s:'Pelanggan UMKM minta revisi desain untuk keempat kalinya, padahal cylinder cetak sudah dibuat. Biaya cylinder baru tidak kecil.',o:[
   {t:'Buatkan cylinder baru tanpa biaya demi menjaga hubungan',d:{L:15,H:-15}},
-  {t:'Tagih biaya cylinder baru sesuai ketentuan',d:{H:10,L:-10}},
+  {t:'Tagih biaya cylinder baru sesuai ketentuan',d:{H:5,L:-10}},
   {t:'Tawarkan revisi kecil yang masih bisa memakai cylinder lama',d:{L:5,K:-5}}]},
  {t:'Supplier Tinta Kesulitan',s:'Supplier tinta yang sudah 5 tahun setia sedang kesulitan kas dan minta pembayaran dipercepat. Kas kita sendiri juga sedang ketat.',o:[
   {t:'Percepat pembayaran penuh',d:{H:-10},l:{o:1,d:{C:10,K:5},m:'Supplier memprioritaskan kiriman tinta untuk kita.'}},
-  {t:'Tolak dengan sopan, bayar sesuai jadwal',d:{H:10},l:{o:1,d:{C:-15},m:'Pasokan tinta tersendat. Beberapa order terlambat.'}},
+  {t:'Tolak dengan sopan, bayar sesuai jadwal',d:{H:5},l:{o:1,d:{C:-15},m:'Pasokan tinta tersendat. Beberapa order terlambat.'}},
   {t:'Bayar separuh sekarang, sisanya sesuai jadwal',d:{H:-5},l:{o:1,d:{C:5},m:'Pasokan tinta tetap lancar.'}}]},
  {t:'Pesanan Besar Akhir Tahun',s:'Menjelang tutup tahun, datang tawaran pesanan sangat besar. Marginnya tipis, tenggatnya ketat, dan kapasitas mesin bisa habis untuk satu pelanggan.',o:[
   {t:'Ambil semuanya, pesanan kecil UMKM ditunda dulu',d:{H:15,Q:-15,C:-5}},
@@ -3091,7 +3092,9 @@ function freshState(){return{room:rid(4),teams:5,slide:0,step:0,seq:0,players:{}
   quiz:{phase:'intro',i:-1,start:0,ans:{},scores:{},scored:{}},
   kapal:{phase:'intro',r:-1,start:0,locked:false,votes:{},tm:null},
   kompas:{phase:'word',words:{},misi:{},komit:{}},mx:{i:0,phase:'q',ans:{}},kilas:{open:true,votes:{}},shuffled:0}}
-function load(){try{const s=JSON.parse(localStorage.getItem(HKEY));if(s&&s.room)return s}catch(e){}return freshState()}
+const SVER=3;
+function resetGames(st){const f=freshState();['poll','quiz','kapal','kompas','mx','kilas'].forEach(k=>st[k]=f[k]);st.v=SVER;return st}
+function load(){try{const s=JSON.parse(localStorage.getItem(HKEY));if(s&&s.room){if(s.v!==SVER)resetGames(s);return s}}catch(e){}return resetGames(freshState())}
 let saveT=null;function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(HKEY,JSON.stringify(S))}catch(e){}},250)}
 const cur=()=>SL[S.slide].id;
 const joinURL=()=>location.href.split('?')[0].split('#')[0]+'?join='+S.room+(LOCAL?'&local=1':'');
@@ -3264,7 +3267,7 @@ const SL=[
 {id:'chap4',seq:4,title:'Babak IV · Arus Balik',html:()=>chap(4,'crescent_moon','“Badai datang. Sekarang kemudi ada di tangan kita.”')},
 
 {id:'kintro',seq:4,title:'Kapal Menuju Visi',mus:'game',steps:3,html:()=>`<div class="slide"><div class="kicker a">Game Utama</div><div class="h2" style="font-size:76px">${im('sailboat',96,'float')} <span class="w" style="--i:0">Kapal</span> <span class="w" style="--i:1">Menuju</span> <span class="w" style="--i:2"><span class="gtext">Visi</span></span></div>
-  <div class="row" data-s="1" style="gap:14px">${G3.map(g=>`<div class="card" style="flex:1;padding:18px 16px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center">${im(g[1],60)}<div class="ct" style="margin:0;font-size:22px">${g[2]}</div><div class="cd" style="font-size:16px">mulai dari 50</div></div>`).join('')}</div>
+  <div class="row" data-s="1" style="gap:14px">${G3.map(g=>`<div class="card" style="flex:1;padding:18px 16px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center">${im(g[1],60)}<div class="ct" style="margin:0;font-size:22px">${g[2]}</div><div class="cd" style="font-size:15px;line-height:1.35">${GDEF[g[0]]}</div><div class="cd" style="font-size:14px;color:var(--gold)">mulai dari 50</div></div>`).join('')}</div>
   <div class="card" data-s="2" style="margin-top:24px;border-color:var(--gold);padding:26px 34px"><div class="h3" style="font-size:36px">Kapal hanya melaju secepat sisi <span class="gold">terlemahnya</span>.</div><div class="cd" style="margin-top:8px">Kemasan premium yang terlalu mahal tidak laku. Kemasan murah yang mudah rusak tidak dipercaya. Kalau salah satu indikator di bawah 30, kapal <span class="coral">oleng</span> dan tidak bergerak.</div></div>
   <div class="lead" data-s="3" style="margin-top:22px;font-size:24px">Satu kapal harus <b class="gold">kompak</b>: kalau pilihan awak berbeda, kapal mundur 4 langkah. 8 ronde · diskusi 45 detik · waspadai <span class="gold">efek tertunda</span> dan <span class="gold">3 peristiwa tak terduga</span> ${im('tornado',30)}</div>
   ${SRC('Rantai terlemah: Theory of Constraints, Goldratt (1984). Efek tertunda: orang cenderung meremehkan akibat yang datang terlambat (Sterman, 1989, <i>Management Science</i>).')}</div>`},
@@ -3355,7 +3358,7 @@ const EVENTS={
    fx:t=>t.Q>=55?{d:{H:10},m:'Pesanan kecil tetap untung'}:{d:{L:-10},m:'Banyak UMKM terpaksa ditolak'}},
  5:{ic:'gear',t:'Mesin Utama Rusak Mendadak',s:'Di tengah produksi, mesin utama tiba-tiba berhenti.',rule:'Kualitas ≥ 60 (mesin terawat): <b class="gold">Kecepatan hanya −5</b>. Lainnya: <b class="coral">Kecepatan −15</b>.',
    fx:t=>t.K>=60?{d:{C:-5},m:'Perawatan rutin menolong'}:{d:{C:-15},m:'Produksi terhenti lama'}}};
-function kInit(){const k=S.kapal;if(!k.tm||k.tm.length!==S.teams)k.tm=Array.from({length:S.teams},()=>({K:50,H:50,Q:50,C:50,L:50,pos:0,prev:0,pend:[],last:null,kom:0,ev:null}));if(!k.evDone)k.evDone={}}
+function kInit(){const k=S.kapal;if(!k.tm||k.tm.length!==S.teams||k.tm.some(t=>GK.some(g=>typeof t[g]!=='number')))k.tm=Array.from({length:S.teams},()=>({K:50,H:50,Q:50,C:50,L:50,pos:0,prev:0,pend:[],last:null,kom:0,ev:null}));if(!k.evDone)k.evDone={}}
 function kAct(){const k=S.kapal;return k.act&&k.act.length?k.act.filter(i=>i<S.teams):k.tm.map((_,i)=>i)}
 function tgrid(n){return`grid-template-columns:repeat(${n<=3?n:n<=6?3:4},1fr)`}
 function kMembers(ti){return Object.keys(S.players).filter(pid=>teamOf(pid)===ti).length}
@@ -3529,7 +3532,7 @@ function crInit(){const u=joinURL(),file=location.protocol==='file:';$('#crRoom'
   const pf=$('#crPerf');pf.value=BG.lo?'lo':'hi';pf.onchange=()=>{BG.lo=pf.value==='lo';try{localStorage.setItem('cpf-perf',pf.value)}catch(e){};dispatchEvent(new Event('resize'))};
   $('#crCopy').onclick=()=>{try{navigator.clipboard.writeText(u).then(()=>{$('#crCopy').textContent='Tersalin ✓'},()=>prompt('Salin link ini:',u))}catch(e){prompt('Salin link ini:',u)}};
   $('#crTest').onclick=()=>window.open(u+'&as=uji','_blank');
-  $('#crFresh').onclick=()=>{S.slide=0;S.step=0;save();render();$('#go').click()};
+  $('#crFresh').onclick=()=>{if(!confirm('Mulai dari slide 1? Semua hasil game latihan (kuis, kapal, voting) direset. Peserta yang sudah bergabung tetap tersimpan.'))return;resetGames(S);S.slide=0;S.step=0;save();render();publish(true);$('#go').click()};
   $('#crNew').onclick=()=>{if(confirm('Buat ruang baru? Semua jawaban & skor latihan dihapus, kode ruang dan QR berganti.')){localStorage.removeItem(HKEY);location.reload()}};
   $('#crPlay').onclick=()=>{AU.init();if(AU.ctx&&AU.ctx.state==='suspended')AU.ctx.resume();AU.cue(SL[S.slide]);showVol()};$$('.volr').forEach(r=>r.value=Math.round(AU.vol*100));
   crLive()}
