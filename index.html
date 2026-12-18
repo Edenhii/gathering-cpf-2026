@@ -3166,9 +3166,9 @@ const SL=[
    ps.slice(done).slice(-40).forEach(p=>{const s=document.createElement('span');s.className='chip';s.innerHTML=`<i class="dot" style="display:inline-block;background:var(--gold);width:10px;height:10px;margin-right:8px"></i>${esc(p.n)}`;ch.appendChild(s)});
    ch.dataset.n=ps.length;while(ch.children.length>40)ch.removeChild(ch.firstChild);}},
 
-{id:'peta',seq:1,title:'Satu jam, empat babak',steps:4,html:()=>{const G=['linear-gradient(180deg,#191a46,#6a4588 55%,#f3a27c)','linear-gradient(180deg,#07304f,#13658f 55%,#5fb2cc)','linear-gradient(180deg,#1e1035,#772f5d 55%,#f27c46)','linear-gradient(180deg,#02040d,#081230 55%,#17285a)'],I=['sunrise','world_map','telescope','crescent_moon'],
+{id:'peta',seq:1,title:'Satu jam, empat sequence',steps:4,html:()=>{const G=['linear-gradient(180deg,#191a46,#6a4588 55%,#f3a27c)','linear-gradient(180deg,#07304f,#13658f 55%,#5fb2cc)','linear-gradient(180deg,#1e1035,#772f5d 55%,#f27c46)','linear-gradient(180deg,#02040d,#081230 55%,#17285a)'],I=['sunrise','world_map','telescope','crescent_moon'],
   T=['Sebelum berangkat, kita bedah dulu visi, misi, dan janji kita ke pelanggan.','Yang besar sering tak terlihat justru karena terlalu dekat.','Sibuk mendayung tidak ada artinya kalau tujuannya belum jelas.','Delapan ronde, tiga badai, lalu janji kecil untuk tahun depan.'];
-  return`<div class="slide" style="padding-top:56px"><div class="kicker a">Susunan sesi hari ini</div><div class="h2" style="margin-bottom:10px">${sp('Satu jam, empat babak',150)}</div>
+  return`<div class="slide" style="padding-top:56px"><div class="kicker a">Susunan sesi hari ini</div><div class="h2" style="margin-bottom:10px">${sp('Satu jam, empat sequence',150)}</div>
   <div class="strip a" style="--d:.8">${[1,2,3,4].map(i=>{const q=SEQN[i];return`<div class="frame" data-s="${i}" style="background:${G[i-1]}"><span class="ftc">${q[5]}</span><div class="fic">${im(I[i-1],70)}</div><div class="fb"><div class="fk">Babak ${q[0]} · ${q[1]}</div><div class="ft">${q[2]}</div><div class="fd">${T[i-1]}</div></div></div>`}).join('')}</div>
   ${SRC('Struktur empat babak: Thompson (1999). Judul babak meminjam <i>Layar Terkembang</i> (Sutan Takdir Alisjahbana, 1936), peribahasa “gajah di pelupuk mata”, surat Seneca kepada Lucilius (no. 71), dan <i>Arus Balik</i> (Pramoedya Ananta Toer, 1995).')}</div>`}},
 
