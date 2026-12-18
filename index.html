@@ -3097,7 +3097,8 @@ function freshState(){return{room:rid(4),teams:5,slide:0,step:0,seq:0,players:{}
 const SVER=3;
 function resetGames(st){const f=freshState();['poll','quiz','kapal','kompas','mx','kilas'].forEach(k=>st[k]=f[k]);st.v=SVER;return st}
 function load(){try{const s=JSON.parse(localStorage.getItem(HKEY));if(s&&s.room){if(s.v!==SVER)resetGames(s);return s}}catch(e){}return resetGames(freshState())}
-let saveT=null;function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(HKEY,JSON.stringify(S))}catch(e){}},250)}
+let saveT=null;function save(){if(saveT)return;saveT=setTimeout(()=>{saveT=null;try{localStorage.setItem(HKEY,JSON.stringify(S))}catch(e){}},200)}
+addEventListener('pagehide',()=>{if(saveT&&localStorage.getItem(HKEY)){clearTimeout(saveT);saveT=null;try{localStorage.setItem(HKEY,JSON.stringify(S))}catch(e){}}});
 const cur=()=>SL[S.slide].id;
 const joinURL=()=>location.href.split('?')[0].split('#')[0]+'?join='+S.room+(LOCAL?'&local=1':'');
 const tColor=i=>TEAMS[i][1], tName=i=>'Tim '+TEAMS[i][0];
@@ -3119,7 +3120,7 @@ const chap=(n,ic,q)=>{const s=SEQN[n];return`<div class="slide chap"><div class=
   <div class="cyc a" style="--d:1.7">${[1,2,3,4].map(i=>`<span class="${i===n?'on':i<n?'done':''}">${SEQN[i][0]} · ${SEQN[i][6]}</span>`).join('')}</div></div>`};
 const baRows=rows=>`<div class="bah"><span class="coral">Sebelum</span><span></span><span style="color:var(--green)">Sesudah</span></div>`+rows.map((r,i)=>`<div class="ba" data-s="${i+1}"><div class="bf">${r[0]}</div><div class="ar">➜</div><div class="af">${r[1]}</div></div>`).join('');
 const gaugeMini=t=>`<div class="gmini">${G3.map(([k,e,l])=>{const v=Math.round(t[k]);const col=v<30?'var(--coral)':v<50?'var(--gold)':'var(--green)';return`<div class="gm"><div class="gl">${im(e,14)} ${l.split(' ')[0]}</div><div class="gb"><i style="width:${v}%;background:${col}"></i></div><div class="gv" style="color:${col}">${v}</div></div>`}).join('')}</div>`;
-const dchips=d=>Object.keys(d||{}).filter(k=>d[k]).map(k=>{const g=G3.find(x=>x[0]===k);return`<span class="dchip ${d[k]>0?'up':'dn'}">${im(g[1],16)} ${d[k]>0?'+':''}${d[k]}</span>`}).join('')||'<span class="muted">tidak ada perubahan</span>';
+const dchips=d=>Object.keys(d||{}).filter(k=>d[k]&&G3.some(x=>x[0]===k)).map(k=>{const g=G3.find(x=>x[0]===k);return`<span class="dchip ${d[k]>0?'up':'dn'}">${im(g[1],16)} ${d[k]>0?'+':''}${d[k]}</span>`}).join('')||'<span class="muted">tidak ada perubahan</span>';
 const timerSVG=()=>`<div class="timer" id="tmr"><svg viewBox="0 0 120 120"><circle class="bgc" cx="60" cy="60" r="52"/><circle class="fg" cx="60" cy="60" r="52" stroke-dasharray="326.7" stroke-dashoffset="0"/></svg><div class="num">--</div></div>`;
 let slideIv=null;
 const REFS=[
@@ -3384,7 +3385,7 @@ function kTally(ti){const c=[0,0,0];for(const pid in S.kapal.votes)if(teamOf(pid
 function kResolve(){const k=S.kapal,R=ROUNDS[k.r];
   kAct().forEach(ti=>{const t=k.tm[ti];const T=kTally(ti),cnt=T.c;
     const mx=Math.max(...cnt),tied=[0,1,2].filter(i=>mx>0&&cnt[i]===mx);let ch=tied.length?tied[Math.floor(Math.random()*tied.length)]:-1;const msgs=[];let d={};if(tied.length>1)msgs.push(`Suara seri, keputusan diundi: ${'ABC'[ch]}.`);
-    if(ch<0){d={P:-5};msgs.push('Tim tidak mengambil keputusan.')}else{const o=R.o[ch];d={...o.d};if(o.l)t.pend.push({at:k.r+o.l.o,d:o.l.d,m:o.l.m})}
+    if(ch<0){d={C:-5};msgs.push('Tim tidak mengambil keputusan.')}else{const o=R.o[ch];d={...o.d};if(o.l)t.pend.push({at:k.r+o.l.o,d:o.l.d,m:o.l.m})}
     for(const g in d)t[g]=clamp(t[g]+d[g],0,100);
     const late=[];t.pend=t.pend.filter(p=>{if(p.at===k.r){for(const g in p.d)t[g]=clamp(t[g]+p.d[g],0,100);late.push({m:p.m,d:p.d});return false}return true});
     const mn=gmin(t),ol=mn<30;t.prev=t.pos;let mv=ol?0:mn/MOVE;const split=!T.kompak;
@@ -3398,7 +3399,10 @@ function seaHTML(anim,H=330){const k=S.kapal,L=k.phase==='intro'?k.tm.map((_,i)=
    <div class="island">${im('desert_island',H>240?150:120,'float')}<div class="lbl">Pulau Visi</div></div>
    ${L.map((i,j)=>{const t=k.tm[i];const p=anim?t.prev:t.pos;const ol=t.last&&t.last.ol&&k.phase==='r';return`<div class="lane" style="top:${j*h}px;height:${h}px"></div><div class="ship ${ol?'ol':''}" data-i="${i}" style="top:${j*h+h/2-sh/2}px;left:${30+p*12.1}px;width:${sw}px;height:${sh}px;animation-delay:${-j*.4}s">${shipSVG(tColor(i))}<span class="tag" style="left:${sw+8}px;top:${sh/2-12}px;color:${tColor(i)}">${tName(i).replace('Tim ','')}</span></div>`}).join('')}</div>`}
 const crewHTML=(fs)=>`<div class="tgrid" style="${tgrid(S.teams)};margin-top:18px">${Array.from({length:S.teams},(_,i)=>{const ns=named().filter(k=>S.players[k].t===i).map(k=>S.players[k].n);return`<div class="tcard" style="border-top-color:${tColor(i)}"><div class="tn"><span style="color:${tColor(i)}">${tName(i)}</span><span class="muted">${ns.length} awak</span></div><div class="crew">${ns.map((n,j)=>`<span style="animation-delay:${fs?(.4+Math.random()*1.6).toFixed(2):0}s">${esc(n)}</span>`).join('')||'<span class="muted">belum ada</span>'}</div></div>`}).join('')}</div>`;
-function renderKapal(el){kInit();const k=S.kapal,g=$('#gk',el)||el,R=ROUNDS[k.r];
+/* kecilkan kartu bila isinya melebihi tinggi layar */
+function kFit(el){const g=$('#gk',el)||el,b=$('.tgrid',g)||$('.podium',g)||$('.scen',g),st=$('#stage');if(!b||!st)return;b.style.zoom=1;const sc=st.getBoundingClientRect(),lim=sc.bottom-sc.height*.02;for(let z=1;z>.5&&Math.max(...[...b.children].map(c=>c.getBoundingClientRect().top+c.offsetHeight*(sc.height/900)*(c.currentCSSZoom||z)))>lim;z-=.03)b.style.zoom=z}
+function renderKapal(el){renderKapal0(el);try{kFit(el)}catch(e){}}
+function renderKapal0(el){kInit();const k=S.kapal,g=$('#gk',el)||el,R=ROUNDS[k.r];
   if(k.phase==='intro'){g.innerHTML=`<div class="topbar"><div><div class="kicker">Kapal Menuju Visi</div><div class="h3" style="margin-top:8px">Semua kapal siap berlayar</div></div></div>${seaHTML(false,200)}
     ${crewHTML(false)}<div class="lead" style="margin-top:16px;font-size:22px">Duduk bersama awak kapalmu. Tekan ▶ untuk memulai <b class="gold">Ronde 1</b>.</div>`;return}
   if(k.phase==='q'){g.innerHTML=`<div class="topbar"><div><div class="kicker">Ronde ${k.r+1} dari ${ROUNDS.length}</div><div class="h3" style="margin-top:8px">${R.t}</div><div class="rtags">${rTags(R).map(x=>`<span>${x}</span>`).join('')}</div></div>${timerSVG()}</div>${seaHTML(false,230)}
@@ -3653,7 +3657,7 @@ function pview(st){const T=myTeam(),tc=T!=null?TEAMS[T]:['…','#9db0cc'];
   case'end':return`<div class="res">${im('compass',100,'float')}</div><div class="pt" style="text-align:center">Terima kasih!</div><div class="pcard"><div class="pk" style="margin-bottom:10px">Bawa pulang: 3 Pertanyaan Strategis</div><div style="line-height:1.9">1. Apakah ini mendekatkan kita ke tujuan?<br>2. Apa dampaknya ke bagian lain?<br>3. Apa dampaknya 6 bulan lagi?</div></div><div class="pt" style="text-align:center;font-size:22px"><span class="gtext">Lihat Lebar · Lihat Jauh</span></div>`;
   }return`<div class="res">👀</div><div class="pt" style="text-align:center">Perhatikan layar</div>`}
 function pgauge(t){return G3.map(([k,e,l])=>{const v=t[k],c=v<30?'var(--coral)':v<50?'var(--gold)':'var(--green)';return`<div style="display:flex;align-items:center;gap:10px;margin:6px 0"><span style="width:130px;font-size:14px">${im(e,18)} ${l}</span><div class="pbar" style="flex:1;margin:0"><i style="width:${v}%;background:${c}"></i></div><b style="width:30px;text-align:right;color:${c}">${v}</b></div>`}).join('')}
-function pd(d){const ks=Object.keys(d||{}).filter(k=>d[k]);return ks.length?ks.map(k=>{const g=G3.find(x=>x[0]===k);return`<span class="dchip ${d[k]>0?'up':'dn'}">${im(g[1],16)} ${g[2]} ${d[k]>0?'+':''}${d[k]}</span>`}).join(' '):'<span class="ps">Tidak ada perubahan langsung</span>'}
+function pd(d){const ks=Object.keys(d||{}).filter(k=>d[k]&&G3.some(x=>x[0]===k));return ks.length?ks.map(k=>{const g=G3.find(x=>x[0]===k);return`<span class="dchip ${d[k]>0?'up':'dn'}">${im(g[1],16)} ${g[2]} ${d[k]>0?'+':''}${d[k]}</span>`}).join(' '):'<span class="ps">Tidak ada perubahan langsung</span>'}
 function flash(msg,bad){const p=$('#pst');if(p){p.innerHTML=msg;p.style.color=bad?'var(--coral)':''}}
 function pbind(st){
   const choose=(key,kind,q)=>$$('.pbtn,.big2 button').forEach(b=>b.onclick=async()=>{let v=b.dataset.v;if(kind!=='quiz')v=+v;
