@@ -3125,10 +3125,14 @@ let slideIv=null;
 const REFS=[
  'Covey, S. R. (1989). <i>The 7 Habits of Highly Effective People</i>. Free Press.',
  'Drucker, P. F. (1967). <i>The Effective Executive</i>. Harper &amp; Row.',
+ 'Drucker, P. F. (1954). <i>The Practice of Management</i>. Harper &amp; Row.',
  'Goldratt, E. M. (1984). <i>The Goal</i>. North River Press.',
+ 'Heskett, J. L., Jones, T. O., Loveman, G. W., Sasser, W. E., &amp; Schlesinger, L. A. (1994). Putting the service-profit chain to work. <i>Harvard Business Review, 72</i>(2), 164–174.',
+ 'Ishikawa, K. (1985). <i>What Is Total Quality Control? The Japanese Way</i>. Prentice-Hall.',
  'Kristof-Brown, A. L., Zimmerman, R. D., &amp; Johnson, E. C. (2005). Consequences of individuals’ fit at work. <i>Personnel Psychology, 58</i>(2), 281–342.',
  'Liedtka, J. M. (1998). Strategic thinking: Can it be taught? <i>Long Range Planning, 31</i>(1), 120–129.',
  'Nisbett, R. E., Peng, K., Choi, I., &amp; Norenzayan, A. (2001). Culture and systems of thought: Holistic versus analytic cognition. <i>Psychological Review, 108</i>(2), 291–310.',
+ 'Porter, M. E. (1985). <i>Competitive Advantage</i>. Free Press.',
  'Roediger, H. L., &amp; Karpicke, J. D. (2006). Test-enhanced learning. <i>Psychological Science, 17</i>(3), 249–255.',
  'Seneca, L. A. (±65 M). <i>Epistulae Morales ad Lucilium</i>, surat 71.',
  'Senge, P. M. (1990). <i>The Fifth Discipline</i>. Doubleday.',
@@ -3184,6 +3188,17 @@ const SL=[
   <div class="jg" data-s="1">${[['package','MOQ rendah','Pelanggan bisa memesan tanpa harus dalam jumlah besar.'],['glowing_star','Warna konsisten','Konsistensi warna cetak selalu terjaga.'],['delivery_truck','Kirim cepat & andal','Pengiriman tepat waktu yang bisa diandalkan.'],['magnifying_glass_tilted_left','Analisa risiko desain','Risiko desain dianalisa sejak awal.'],['money_bag','Biaya total efisien','Total biaya kemasan yang efisien bagi pelanggan.'],['shield','After-sales responsif','Garansi serta penanganan komplain yang mudah.']].map(m=>`<div class="card jc">${im(m[0],58)}<div><div class="ct">${m[1]}</div><div class="cd">${m[2]}</div></div></div>`).join('')}</div>
   <div class="lead" data-s="2" style="margin-top:24px;font-size:27px">Setiap janji ini dijaga oleh bagian yang berbeda. <span class="gold">Satu bagian lengah, janjinya ikut runtuh.</span></div>
   ${SRC('CPF Learning · Sekilas Perusahaan & Keunggulan Kita.')}</div>`},
+
+{id:'haluan',seq:1,title:'Marketing adalah haluan',steps:4,html:()=>`<div class="slide"><div class="kicker a">Siapa yang pertama bertemu pelanggan?</div><div class="h2">${sp('Marketing adalah haluan kapal kita',140)}</div>
+  <div class="lead a" style="--d:.6;font-size:27px;max-width:1500px;margin-bottom:22px">Haluan yang pertama membelah ombak dan pertama bertemu pelanggan. <span class="gold">Tapi haluan hanya bertahan kalau seluruh lambung kapal kokoh.</span></div>
+  <div class="grid3">${[['speech_balloon','Haluan','Marketing','Menyampaikan janji CPF ke pelanggan: pesanan kecil, warna konsisten, kirim tepat waktu.'],['ship','Lambung','Prepress · Cylinder · PPIC · Purchasing · Produksi · QC · Gudang','Mengubah janji itu menjadi kemasan nyata yang sampai ke tangan pelanggan.'],['gear','Mesin & lunas','HRGA · Finance · IT · Maintenance · DC/MR','Menjaga orang, biaya, sistem, mesin, dan mutu tetap berjalan.']].map((m,i)=>`<div class="card tilt" data-s="${i+1}" style="min-height:300px"><span class="ico">${im(m[0],74,'float')}</span><div class="cd exk">${m[1]}</div><div class="ct" style="font-size:24px;margin-top:4px">${m[2]}</div><div class="cd" style="margin-top:8px">${m[3]}</div></div>`).join('')}</div>
+  <div class="lead" data-s="4" style="margin-top:22px;font-size:26px">Peter Drucker: marketing bukan satu bagian saja, melainkan <span class="gold">seluruh bisnis dilihat dari mata pelanggan.</span></div>
+  ${SRC('Drucker, <i>The Practice of Management</i> (1954); rantai nilai: Porter, <i>Competitive Advantage</i> (1985).')}</div>`},
+
+{id:'dukung',seq:1,title:'Mendukung marketing',steps:4,html:()=>`<div class="slide"><div class="kicker a">Marketing yang berjanji, kita semua yang menepati</div><div class="h2">${sp('Mendukung haluan, sepenuhnya',140)}</div>
+  <div class="qlist">${[['magnifying_glass_tilted_left','Sebelum berjanji','Beri Marketing data yang jujur dan cepat: kapasitas mesin, stok bahan, jadwal, risiko desain.'],['handshake','Setelah berjanji','Tepati janji yang sudah dibuat seolah-olah kita sendiri yang menjanjikannya ke pelanggan.'],['cloud_with_lightning_and_rain','Saat ada badai','Kabari lebih awal kalau ada masalah. Jangan biarkan Marketing tahu dari pelanggan.']].map((q,i)=>`<div class="qi" data-s="${i+1}"><div class="n">${i+1}</div>${im(q[0],64)}<div><div class="rk2">${q[1]}</div><div class="tx" style="font-size:26px;font-family:inherit;font-weight:600">${q[2]}</div></div></div>`).join('')}</div>
+  <div class="lead" data-s="4" style="margin-top:18px;font-size:26px">Kaoru Ishikawa: <span class="gold">“proses berikutnya adalah pelanggan Anda.”</span> Pelanggan pertama kita adalah bagian sesudah kita.</div>
+  ${SRC('Ishikawa, <i>What Is Total Quality Control?</i> (1985); rantai layanan–laba: Heskett dkk. (1994), <i>Harvard Business Review</i>.')}</div>`},
 
 {id:'misi',seq:1,title:'Misi perusahaan',steps:2,html:()=>`<div class="slide"><div class="kicker a">Misi Kita · kompas setiap keputusan</div><div class="h2">${sp('Enam misi, dua arah',150)}</div>
   ${[['Ke luar · untuk pelanggan, mitra, dan pemilik',[0,3,5]],['Ke dalam · untuk kita sendiri',[1,2,4]]].map((g,gi)=>`<div data-s="${gi+1}" style="margin-bottom:18px"><div class="cd" style="letter-spacing:.18em;text-transform:uppercase;font-size:18px;color:var(--gold);margin-bottom:10px">${g[0]}</div><div class="grid3" style="gap:18px">${g[1].map(i=>`<div class="card" style="padding:18px 22px;display:flex;gap:16px;align-items:center">${im(MISI_I[i],58)}<div><div class="cd" style="font-size:15px;letter-spacing:.1em">MISI 0${i+1}</div><div class="ct" style="font-size:22px;margin:2px 0 0">${MISI[i]}</div></div></div>`).join('')}</div></div>`).join('')}
