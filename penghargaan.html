@@ -1,0 +1,11 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>CPF 2026</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#050c1a;color:#f6f3ea;font:17px/1.6 'Segoe UI',system-ui,sans-serif}form{width:min(360px,88vw)}input,button{font:inherit;width:100%;box-sizing:border-box;min-height:50px;margin-top:12px;border-radius:4px;padding:0 16px;border:1px solid #e9b949;background:#0a1a33;color:#fff}button{background:#e9b949;color:#0a1426;font-weight:700;cursor:pointer}</style></head><body>
+<form id="f"><label for="k">Masukkan kode untuk membuka</label><input id="k" autocomplete="off" autocapitalize="off" spellcheck="false"><button>Buka</button><p id="m" role="status"></p></form>
+<script>
+const u=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),$=i=>document.getElementById(i);
+async function buka(kode){$('m').textContent='Membuka…';try{const b=await crypto.subtle.importKey('raw',new TextEncoder().encode(kode),'PBKDF2',false,['deriveKey']);
+const k=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:u("HFFX87HHdIHW2gf81g/ozw=="),iterations:300000},b,{name:'AES-GCM',length:256},false,['decrypt']);
+const z=await crypto.subtle.decrypt({name:'AES-GCM',iv:u("1hsMK8MNPaFosUV3")},k,await (await fetch('penghargaan.bin',{cache:'no-cache'})).arrayBuffer());
+const h=await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).text();document.open();document.write(h);document.close()}catch(e){$('m').textContent='Belum bisa dibuka. Cek kode dan koneksi internet, lalu coba lagi.'}}
+$('f').onsubmit=e=>{e.preventDefault();buka($('k').value.trim().toLowerCase())};if(location.hash.length>1)buka(decodeURIComponent(location.hash.slice(1)));
+</script></body></html>
