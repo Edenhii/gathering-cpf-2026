@@ -415,6 +415,7 @@ body.editing .w{opacity:1!important;transform:none!important;filter:none!importa
 .exg{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 .exc{padding:20px 24px;display:flex;gap:18px;align-items:flex-start}.exc .ct{font-size:26px}.exc .cd{font-size:19px;line-height:1.45}
 .exk{letter-spacing:.16em;text-transform:uppercase;font-size:15px!important;color:var(--gold)}
+.rtags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.rtags span{font-size:14px;padding:3px 10px;border-radius:99px;border:1px solid rgba(255,200,120,.45);color:var(--gold);background:rgba(255,200,120,.08)}
 </style>
 </head>
 <body>
@@ -2805,6 +2806,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const rid=n=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<n;i++)s+=A[Math.floor(Math.random()*A.length)];return s};
 const TEAMS=[['Samudra','#3fc1c9'],['Cakrawala','#e9b949'],['Nusantara','#ff7a59'],['Bahari','#8f7cff'],['Mutiara','#5ad17a'],['Rajawali','#ff5c8a'],['Bintang','#59a5ff'],['Pelita','#e8e8e8']];
 const G3=[['K','glowing_star','Kualitas'],['H','money_bag','Harga Terjangkau'],['Q','package','Jumlah Pesanan'],['C','delivery_truck','Kecepatan Kirim'],['L','shield','Layanan & Garansi']];
+const rTags=R=>R?[...(R.m||[]).map(i=>'Misi 0'+(i+1)+' · '+MISI_S[i]),...(R.k||[])]:[];
 const GDEF={K:'Warna konsisten, kemasan kuat',H:'Biaya kita efisien, harga tetap bersaing',Q:'Sanggup melayani pesanan kecil',C:'Tepat waktu & bisa diandalkan',L:'After-sales, komplain, garansi'};
 const GK=G3.map(g=>g[0]),gmin=t=>Math.min(...GK.map(k=>t[k]));
 const im=(k,s,c='')=>`<img class="e3d ${c}" src="${(window.IMG||{})[k]||''}" style="width:${s}px;height:${s}px" alt="">`;
@@ -2824,35 +2826,35 @@ const QUIZ=[
 ];
 const KDUR=45;
 const ROUNDS=[
- {t:'Minta Harga Partai Besar',s:'Pelanggan UMKM yang sedang berkembang memesan 5.000 pcs, tapi minta harga setara pesanan 15.000 pcs. Kalau ditolak, ia pindah ke pesaing.',o:[
+ {t:'Minta Harga Partai Besar',m:[0,5],k:['MOQ rendah','Biaya total efisien'],s:'Pelanggan UMKM yang sedang berkembang memesan 5.000 pcs, tapi minta harga setara pesanan 15.000 pcs. Kalau ditolak, ia pindah ke pesaing.',o:[
   {t:'Terima harganya, tutup selisih dengan bahan grade lebih rendah',d:{H:10,Q:10,K:-10},l:{o:2,d:{L:-10},m:'Pelanggan merasa kemasannya beda dari sampel, lalu komplain.'}},
   {t:'Tawarkan ukuran & desain standar supaya biaya turun, walau pilihan desainnya terbatas',d:{H:5,Q:5,L:-5},l:{o:2,d:{L:5},m:'Pelanggan puas, lalu datang lagi membawa teman usahanya.'}},
   {t:'Pertahankan harga normal dan jelaskan kualitas yang ia dapat',d:{K:5,H:-5,Q:-10}}]},
- {t:'Supplier Film Baru',s:'Supplier baru menawarkan film kemasan 20% lebih murah dan bisa kirim lebih cepat. Belum pernah dicoba di mesin kita.',o:[
+ {t:'Supplier Film Baru',m:[3,2],k:['Biaya total efisien','Warna konsisten'],s:'Supplier baru menawarkan film kemasan 20% lebih murah dan bisa kirim lebih cepat. Belum pernah dicoba di mesin kita.',o:[
   {t:'Tetap di supplier lama yang sudah terbukti',d:{K:5,H:-5}},
   {t:'Ganti penuh sekarang, hematnya langsung terasa',d:{H:15,C:5},l:{o:1,d:{K:-15,C:-5},m:'Film baru belum stabil di mesin laminasi. Banyak yang harus diulang.'}},
   {t:'Uji coba sebagian dulu, walau jadwal produksi sedikit mundur',d:{C:-5},l:{o:2,d:{H:15},m:'Uji coba lolos. Film yang lebih hemat aman dipakai penuh.'}}]},
- {t:'Dana Lebih Akhir Kuartal',s:'Ada sisa anggaran. Cukupnya hanya untuk satu hal.',o:[
+ {t:'Dana Lebih Akhir Kuartal',m:[4,2],k:['Warna konsisten','Kirim cepat & andal'],s:'Ada sisa anggaran. Cukupnya hanya untuk satu hal.',o:[
   {t:'Pelatihan operator',d:{H:-10},l:{o:1,d:{K:10,C:10},m:'Hasil pelatihan terasa: cetak lebih rapi, setting mesin lebih cepat.'}},
   {t:'Riset desain kemasan standar yang hemat bahan',d:{H:-10},l:{o:2,d:{H:10,Q:10},m:'Desain standar baru membuat pesanan kecil tetap untung.'}},
   {t:'Perbaiki mesin yang selama ini sering bermasalah',d:{H:-5,C:10}}]},
- {t:'Warna Cetak Bergeser',s:'Satu batch 20.000 pcs sudah jadi. QC menemukan warnanya sedikit bergeser dari standar. Pelanggan belum tahu, dan kiriman dijadwalkan besok.',o:[
+ {t:'Warna Cetak Bergeser',m:[0,1],k:['Warna konsisten','After-sales responsif'],s:'Satu batch 20.000 pcs sudah jadi. QC menemukan warnanya sedikit bergeser dari standar. Pelanggan belum tahu, dan kiriman dijadwalkan besok.',o:[
   {t:'Kirim saja, selisihnya tipis dan belum tentu disadari',d:{C:10},l:{o:1,d:{L:-20,H:-10},m:'Pelanggan menyadari perbedaan warna saat produknya dipajang di toko, lalu mengajukan klaim.'}},
   {t:'Cetak ulang semuanya, kiriman mundur',d:{K:10,C:-15,H:-5}},
   {t:'Hubungi pelanggan, jelaskan apa adanya, tawarkan potongan harga',d:{L:10,H:-10}}]},
- {t:'Pesanan Mendesak',s:'Pelanggan besar minta kiriman dimajukan 3 hari. Di minggu yang sama, jadwal perawatan rutin mesin cetak sudah tiba.',o:[
+ {t:'Pesanan Mendesak',m:[0,5],k:['Kirim cepat & andal'],s:'Pelanggan besar minta kiriman dimajukan 3 hari. Di minggu yang sama, jadwal perawatan rutin mesin cetak sudah tiba.',o:[
   {t:'Kejar pesanan, perawatan ditunda',d:{C:15},l:{o:1,d:{K:-20,C:-10},m:'Mesin bermasalah di tengah produksi berikutnya.'}},
   {t:'Perawatan dulu, pelanggan diminta menunggu',d:{K:10,C:-10}},
   {t:'Lembur: perawatan malam hari, produksi siang hari',d:{K:5,C:5,H:-15}}]},
- {t:'Revisi Desain Keempat',s:'Pelanggan UMKM minta revisi desain untuk keempat kalinya, padahal cylinder cetak sudah dibuat. Biaya cylinder baru tidak kecil.',o:[
-  {t:'Buatkan cylinder baru tanpa biaya demi menjaga hubungan',d:{L:15,H:-15}},
+ {t:'Revisi Desain Keempat',m:[0,1],k:['Analisa risiko desain','After-sales responsif'],s:'Pelanggan UMKM minta revisi desain untuk keempat kalinya, padahal cylinder cetak sudah dibuat. Analisa risiko desain di awal sebenarnya sudah menyarankan desain dikunci dulu.',o:[
+  {t:'Buatkan cylinder baru tanpa biaya demi menjaga hubungan',d:{L:15,H:-15,Q:5}},
   {t:'Tagih biaya cylinder baru sesuai ketentuan',d:{H:5,L:-10}},
   {t:'Tawarkan revisi kecil yang masih bisa memakai cylinder lama',d:{L:5,K:-5}}]},
- {t:'Supplier Tinta Kesulitan',s:'Supplier tinta yang sudah 5 tahun setia sedang kesulitan kas dan minta pembayaran dipercepat. Kas kita sendiri juga sedang ketat.',o:[
+ {t:'Supplier Tinta Kesulitan',m:[3],k:['Kirim cepat & andal'],s:'Supplier tinta yang sudah 5 tahun setia sedang kesulitan kas dan minta pembayaran dipercepat. Kas kita sendiri juga sedang ketat.',o:[
   {t:'Percepat pembayaran penuh',d:{H:-10},l:{o:1,d:{C:10,K:5},m:'Supplier memprioritaskan kiriman tinta untuk kita.'}},
   {t:'Tolak dengan sopan, bayar sesuai jadwal',d:{H:5},l:{o:1,d:{C:-15},m:'Pasokan tinta tersendat. Beberapa order terlambat.'}},
   {t:'Bayar separuh sekarang, sisanya sesuai jadwal',d:{H:-5},l:{o:1,d:{C:5},m:'Pasokan tinta tetap lancar.'}}]},
- {t:'Pesanan Besar Akhir Tahun',s:'Menjelang tutup tahun, datang tawaran pesanan sangat besar. Marginnya tipis, tenggatnya ketat, dan kapasitas mesin bisa habis untuk satu pelanggan.',o:[
+ {t:'Pesanan Besar Akhir Tahun',m:[5,0],k:['MOQ rendah','Biaya total efisien'],s:'Menjelang tutup tahun, datang tawaran pesanan sangat besar. Marginnya tipis, tenggatnya ketat, dan kapasitas mesin bisa habis untuk satu pelanggan.',o:[
   {t:'Ambil semuanya, pesanan kecil UMKM ditunda dulu',d:{H:15,Q:-15,C:-5}},
   {t:'Ambil sebagian sesuai kapasitas yang aman',d:{H:5}},
   {t:'Tolak, tetap layani pesanan kecil pelanggan lama',d:{Q:10,L:5,H:-10}}]}
@@ -3269,7 +3271,7 @@ const SL=[
 {id:'kintro',seq:4,title:'Kapal Menuju Visi',mus:'game',steps:3,html:()=>`<div class="slide"><div class="kicker a">Game Utama</div><div class="h2" style="font-size:76px">${im('sailboat',96,'float')} <span class="w" style="--i:0">Kapal</span> <span class="w" style="--i:1">Menuju</span> <span class="w" style="--i:2"><span class="gtext">Visi</span></span></div>
   <div class="row" data-s="1" style="gap:14px">${G3.map(g=>`<div class="card" style="flex:1;padding:18px 16px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center">${im(g[1],60)}<div class="ct" style="margin:0;font-size:22px">${g[2]}</div><div class="cd" style="font-size:15px;line-height:1.35">${GDEF[g[0]]}</div><div class="cd" style="font-size:14px;color:var(--gold)">mulai dari 50</div></div>`).join('')}</div>
   <div class="card" data-s="2" style="margin-top:24px;border-color:var(--gold);padding:26px 34px"><div class="h3" style="font-size:36px">Kapal hanya melaju secepat sisi <span class="gold">terlemahnya</span>.</div><div class="cd" style="margin-top:8px">Kemasan premium yang terlalu mahal tidak laku. Kemasan murah yang mudah rusak tidak dipercaya. Kalau salah satu indikator di bawah 30, kapal <span class="coral">oleng</span> dan tidak bergerak.</div></div>
-  <div class="lead" data-s="3" style="margin-top:22px;font-size:24px">Satu kapal harus <b class="gold">kompak</b>: kalau pilihan awak berbeda, kapal mundur 4 langkah. 8 ronde · diskusi 45 detik · waspadai <span class="gold">efek tertunda</span> dan <span class="gold">3 peristiwa tak terduga</span> ${im('tornado',30)}</div>
+  <div class="lead" data-s="3" style="margin-top:22px;font-size:24px">Satu kapal harus <b class="gold">kompak</b>: kalau pilihan awak berbeda, kapal mundur 4 langkah. 8 ronde menguji <b class="gold">6 misi & 6 keunggulan CPF</b> · diskusi 45 detik · waspadai <span class="gold">efek tertunda</span> dan <span class="gold">3 peristiwa tak terduga</span> ${im('tornado',30)}</div>
   ${SRC('Rantai terlemah: Theory of Constraints, Goldratt (1984). Efek tertunda: orang cenderung meremehkan akibat yang datang terlambat (Sterman, 1989, <i>Management Science</i>).')}</div>`},
 
 {id:'acak',seq:4,title:'Pembagian kapal',game:1,html:()=>`<div class="slide" id="ga"></div>`,enter:el=>renderAcak(el),live:el=>{if(!S.shuffled)renderAcak(el)},next:()=>{if(!S.shuffled){doShuffle();AU.sfx('win');return true}return false}},
@@ -3384,7 +3386,7 @@ const crewHTML=(fs)=>`<div class="tgrid" style="${tgrid(S.teams)};margin-top:18p
 function renderKapal(el){kInit();const k=S.kapal,g=$('#gk',el)||el,R=ROUNDS[k.r];
   if(k.phase==='intro'){g.innerHTML=`<div class="topbar"><div><div class="kicker">Kapal Menuju Visi</div><div class="h3" style="margin-top:8px">Semua kapal siap berlayar</div></div></div>${seaHTML(false,200)}
     ${crewHTML(false)}<div class="lead" style="margin-top:16px;font-size:22px">Duduk bersama awak kapalmu. Tekan ▶ untuk memulai <b class="gold">Ronde 1</b>.</div>`;return}
-  if(k.phase==='q'){g.innerHTML=`<div class="topbar"><div><div class="kicker">Ronde ${k.r+1} dari ${ROUNDS.length}</div><div class="h3" style="margin-top:8px">${R.t}</div></div>${timerSVG()}</div>${seaHTML(false,230)}
+  if(k.phase==='q'){g.innerHTML=`<div class="topbar"><div><div class="kicker">Ronde ${k.r+1} dari ${ROUNDS.length}</div><div class="h3" style="margin-top:8px">${R.t}</div><div class="rtags">${rTags(R).map(x=>`<span>${x}</span>`).join('')}</div></div>${timerSVG()}</div>${seaHTML(false,230)}
     <div class="scen"><div><div class="st">${R.s}</div><div class="vprog" id="kv"></div><div class="answered" id="klock" style="text-align:left"></div></div><div>${R.o.map((o,i)=>`<div class="ko"><b>${'ABC'[i]}</b><span>${o.t}</span></div>`).join('')}</div></div>`;liveKapal(el);return}
   if(k.phase==='r'){g.innerHTML=`<div class="topbar"><div><div class="kicker">Hasil Ronde ${k.r+1} · ${R.t}</div></div></div>${seaHTML(true,190)}
     <div class="tgrid" style="${tgrid(kAct().length)}">${kAct().map((i,j)=>{const t=k.tm[i],L=t.last||{};return`<div class="tcard" style="border-top-color:${tColor(i)};animation-delay:${j*.12}s"><div class="tn"><span style="color:${tColor(i)}">${tName(i)}</span>${L.ol?'<span class="coral">Oleng!</span>':`<span style="color:${L.mv>=0?'var(--green)':'var(--coral)'}">${L.mv>=0?'+':''}${L.mv}</span>`}</div>
@@ -3463,7 +3465,7 @@ function pubState(){const sl=SL[S.slide],asg={};named().forEach(k=>asg[k]=S.play
    case'acak':{const crew=Array.from({length:S.teams},(_,i)=>named().filter(k=>S.players[k].t===i).map(k=>S.players[k].n));return{...b,ph:'acak',done:!!S.shuffled,crew}}
    case'kilas':return{...b,ph:S.kilas.open?'kilas':'kilasx',opts:KILAS};
    case'kapal':{kInit();const k=S.kapal,R=ROUNDS[k.r]||null;const tm=k.tm.map(t=>({K:t.K,H:t.H,Q:t.Q,C:t.C,L:t.L,pos:Math.round(t.pos),last:t.last,ev:t.ev,kom:t.kom}));
-     if(k.phase==='q'){const tv=k.tm.map((_,i)=>{const T=kTally(i);return[...T.c,T.m]});return{...b,ph:'kapal_q',r:k.r,n:ROUNDS.length,rt:R.t,rs:R.s,ro:R.o.map(o=>o.t),locked:k.locked,left:Math.max(0,KDUR-(Date.now()-k.start)/1000),tm,tv}}
+     if(k.phase==='q'){const tv=k.tm.map((_,i)=>{const T=kTally(i);return[...T.c,T.m]});return{...b,ph:'kapal_q',r:k.r,n:ROUNDS.length,rt:R.t,rg:rTags(R),rs:R.s,ro:R.o.map(o=>o.t),locked:k.locked,left:Math.max(0,KDUR-(Date.now()-k.start)/1000),tm,tv}}
      if(k.phase==='r')return{...b,ph:'kapal_r',r:k.r,n:ROUNDS.length,rt:R.t,ro:R.o.map(o=>o.t),tm};
      if(k.phase==='event'){const E=EVENTS[k.r];return{...b,ph:'event',ev:{t:E.t,s:E.s,ic:E.ic},tm}}
      if(k.phase==='end')return{...b,ph:'kapal_end',tm,rank:kRank().map(x=>x.i)};return{...b,ph:'kapal_i'}}
@@ -3618,7 +3620,7 @@ function pview(st){const T=myTeam(),tc=T!=null?TEAMS[T]:['…','#9db0cc'];
   case'acak':return st.done&&T!=null?`<div class="ticket" style="text-align:center"><div class="tk">Hasil undian</div><div style="margin:10px 0">${shipSVG(tc[1]).replace('<svg','<svg width="120" height="90"')}</div><div class="ps">Kamu awak kapal</div><div style="font-size:30px;font-weight:800;color:${tc[1]}">${tc[0]}</div><div class="cut"></div><div class="ps" style="margin-bottom:8px">Awak kapalmu</div><div class="crewp">${(st.crew[T]||[]).map(n=>`<span>${esc(n)}</span>`).join('')}</div><div class="ps" style="margin-top:12px;font-size:13px">Cari teman sekapalmu dan duduk berdekatan.</div></div>`:`<div class="res">${im('sailboat',100,'float')}</div><div class="pt" style="text-align:center">Sebentar lagi kapalmu diundi…</div><div class="ps" style="text-align:center">Lihat layar besar.</div>`;
   case'kapal_i':return`<div class="res">${im('sailboat',100,'float')}</div><div class="pt" style="text-align:center">Kapal Menuju Visi</div>${T!=null?`<div class="pcard" style="text-align:center"><div class="ps">Kamu awak kapal</div><div style="font-size:26px;font-weight:800;color:${tc[1]}">${tc[0]}</div></div>`:''}<div class="ps" style="text-align:center">Diskusikan bersama awak kapalmu. Semua awak harus memilih jawaban yang sama. Kalau berbeda, kapal mundur 4 langkah.</div>`;
   case'kapal_q':{const s=PL.sel['k'+st.r];const t=st.tm[T];const tv=(st.tv||[])[T]||[0,0,0,0],n=tv[0]+tv[1]+tv[2],kom=n>0&&n*2>=tv[3]&&[tv[0],tv[1],tv[2]].filter(x=>x>0).length===1;return`<div class="pk" style="color:${tc[1]}">⛵ ${tc[0]} · Ronde ${st.r+1}/${st.n}</div>${st.locked?'':`<div class="ps" style="margin-top:6px"><span id="ptime"></span></div><div class="pbar" id="pbar"><i></i></div>`}
-    <div class="pt" style="font-size:21px;margin-top:4px">${esc(st.rs)}</div>${st.ro.map((o,i)=>`<button class="pbtn ${s===i?'sel':''}" data-v="${i}" ${st.locked?'disabled':''}><span class="lt">${'ABC'[i]}</span><span style="flex:1">${esc(o)}</span><b class="tvn">${tv[i]||''}</b></button>`).join('')}
+    <div class="rtags" style="margin:6px 0 2px">${(st.rg||[]).map(x=>`<span>${esc(x)}</span>`).join('')}</div><div class="pt" style="font-size:21px;margin-top:4px">${esc(st.rs)}</div>${st.ro.map((o,i)=>`<button class="pbtn ${s===i?'sel':''}" data-v="${i}" ${st.locked?'disabled':''}><span class="lt">${'ABC'[i]}</span><span style="flex:1">${esc(o)}</span><b class="tvn">${tv[i]||''}</b></button>`).join('')}
     <div class="pcard" style="text-align:center;${kom?'border-color:var(--green)':''}">${kom?'<b class="ok">✓ Kapalmu kompak!</b>':`<b class="gold">Kapalmu: ${n}/${tv[3]} sudah memilih</b><div class="ps" style="font-size:13px;margin-top:4px">Minimal separuh awak memilih dan semua pilihan sama. Kalau berbeda, kapal mundur 4 langkah.</div>`}</div>
     <div class="ps" style="text-align:center">${st.locked?'🔒 Waktu habis, lihat hasilnya di layar.':s!=null?'✓ Terkirim, masih bisa diganti.':'Diskusikan dengan awak kapal, lalu pilih.'}</div>${t?`<div class="pcard">${pgauge(t)}</div>`:''}`}
   case'kapal_r':{const t=st.tm[T];if(!t)return'';const L=t.last||{};return`<div class="pk" style="color:${tc[1]}">⛵ ${tc[0]} · Hasil Ronde ${st.r+1}</div><div class="pt" style="font-size:22px">${L.ch>=0?'Kapal memilih <b class="gold">'+'ABC'[L.ch]+'</b>: '+esc(st.ro[L.ch]):'Kapal tidak memilih'}</div>
